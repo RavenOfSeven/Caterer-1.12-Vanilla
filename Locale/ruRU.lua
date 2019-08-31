@@ -1,110 +1,66 @@
-local L = AceLibrary('AceLocale-2.2'):new('Caterer')
+local L = LibStub("AceLocale-3.0"):NewLocale("Caterer", "ruRU", false)
+if not L then return end
 
-L:RegisterTranslations('ruRU', function() return {
-	
-	["enabled"] = "включен",
-	["disabled"] = "отключен",
-	["Attention! Addon %s is not designed for your class. It must be disabled."] = "Внимание! Аддон %s не предназначен для вашего класса. Он должен быть отключен.",
-	["loaded"] = "загружен",
-	["LeftClick to toggle addon.\nRightClick to open dropdown menu.\nLeftClick on the point tooltip to quickly manage the addon."] = "Нажмите левую кнопку мыши, чтобы Вкл./Выкл. аддон.\nНажмите правую кнопку мыши, чтобы открыть меню.\nНажмите левую кнопку мыши на пункт в подсказке для быстрого управления аддоном.",
-	["Trade with friends"] = "Обмен с друзьями",
-	["Trade with group"] = "Обмен с членами группы/рейда",
-	["Trade with guild"] = "Обмен с членами гильдии",
-	["Trade with other"] = "Обмен с другими",
-	["Class settings"] = "Настройки класса",
-	["Class"] = "Класс",
-	["nil"] = "нет",
-	["On"] = "Вкл.",
-	["Off"] = "Выкл.",
-	
-	--Food
-	["Conjured Cinnamon Roll"] = "Сотворенная плюшка с корицей",
-	["Conjured Sweet Roll"] = "Сотворенная сладкая булочка",
-	["Conjured Sourdough"] = "Сотворенный батон",
-	["Conjured Pumpernickel"] = "Сотворенный хлеб грубого помола",
-	["Conjured Rye"] = "Сотворенный ржаной хлеб",
-	["Conjured Bread"] = "Сотворенный хлеб",
-	["Conjured Muffin"] = "Сотворенный кекс",
-	--Water
-	["Conjured Crystal Water"] = "Сотворенная талая вода",
-	["Conjured Sparkling Water"] = "Сотворенная шипучка",
-	["Conjured Mineral Water"] = "Сотворенная минеральная вода",
-	["Conjured Spring Water"] = "Сотворенная ключевая вода",
-	["Conjured Purified Water"] = "Сотворенная очищенная вода",
-	["Conjured Fresh Water"] = "Сотворенная свежая вода",
-	["Conjured Water"] = "Сотворенная вода",
+--Food
+L["Conjured Cinnamon Roll"] = "Сотворенная плюшка с корицей"
+L["Conjured Sweet Roll"] = "Сотворенная сладкая булочка"
+L["Conjured Sourdough"] = "Сотворенный батон"
+L["Conjured Pumpernickel"] = "Сотворенный хлеб грубого помола"
+L["Conjured Rye"] = "Сотворенный ржаной хлеб"
+L["Conjured Bread"] = "Сотворенный хлеб"
+L["Conjured Muffin"] = "Сотворенный кекс"
+--Water
+L["Conjured Crystal Water"] = "Сотворенная талая вода"
+L["Conjured Sparkling Water"] = "Сотворенная шипучка"
+L["Conjured Mineral Water"] = "Сотворенная минеральная вода"
+L["Conjured Spring Water"] = "Сотворенная ключевая вода"
+L["Conjured Purified Water"] = "Сотворенная очищенная вода"
+L["Conjured Fresh Water"] = "Сотворенная свежая вода"
+L["Conjured Water"] = "Сотворенная вода"
 
-	--Options
-	["Food"] = "Еда",
-	["Set food for trades."] = "Установите еду для обмена.",
-	["Water"] = "Вода",
-	["Set water for trades."] = "Установите воду для обмена.",
-	["Filter"] = "Фильтр",
-	["Filter options."] = "Настройки фильтра.",
-	["Quantity"] = "Количество",
-	["Quantity options."] = "Настройки количества.",
-	["Set items quantity."] = "Установите количество предметов.",
-	["Set quantity for food."] = "Установите количество для еды.",
-	["Set quantity for water."] = "Установите количество для воды.",
-	["Add to tooltip"] = "Добавить в подсказку",
-	["Adds the current settings to the tooltip."] = "Добавляет текущие настройки в подсказку.",
-	["Trade"] = "Обмен",
-	["Trade options."] = "Настройки обмена.",
-	["Friends"] = "Друзья",
-	["Toggle trade with friends."] = "Вкл./Выкл. обмен с друзьями.",
-	["Group/Raid members"] = "Члены группы/рейда",
-	["Toggle trade with group/raid members."] = "Вкл./Выкл. обмен с членами группы/рейда.",
-	["Guild members"] = "Члены гильдии",
-	["Toggle trade with guild members."] = "Вкл./Выкл. обмен с членами гильдии.",
-	["Other players"] = "Другие игроки",
-	["Toggle trade with other players."] = "Вкл./Выкл. обмен с другими игроками.",
-	["List of exceptions"] = "Список исключений",
-	["Exception list options."] = "Настройки списка исключений.",
-	["Blacklist"] = "Черный список",
-	["Blacklist options."] = "Настройки черного списка.",
-	["Add"] = "Добавить",
-	["Edit"] = "Изменить",
-	["%s a player."] = "%s игрока.",
-	["Usage"] = "Использование",
-	["player name"] = "имя игрока",
-	["amount of food"] = "кол-во еды",
-	["amount of water"] = "кол-во воды",
-	["Player"] = "Игрок",
-	["%s was successfully %s."] = "%s был успешно %s.",
-	["added"] = "добавлен",
-	["edited"] = "изменен",
-	["removed"] = "удален",
-	["Remove"] = "Удалить",
-	["Remove a player from the list."] = "Удаляет игрока из списка.",
-	["Print"] = "Печать",
-	["Printing a list."] = "Выводит список.",
-	["The list is empty."] = "Список пуст.",
-	["Clear"] = "Очистить",
-	["Completely clears the entire list."] = "Полностью очищает весь список.",
-	["Nothing to clean."] = "Нечего чистить.",
-	["Do you really want to clear this list?"] = "Вы действительно хотите очистить этот список?",
-	["The list has been successfully cleared."] = "Список был успешно очищен.",
-	["Adds the list of exceptions to the tooltip."] = "Добавляет список исключений в подсказку.",
-	["Whisper requests"] = "Запросы шепотом",
-	["Toggle whisper requests."] = "Вкл./Выкл. запросы шепотом.",
-	["Reset"] = "Сброс",
-	["Reset all settings."] = "Сброс всех настроек.",
-	["Do you really want to reset the settings to their default values?"] = "Вы действительно хотите сбросить настройки до значений по умолчанию?",
-	["All settings are reset to default value."] = "Все настройки сброшены до значения по умолчанию.",
-	
-	--Errors
-	["Make yourself your own water."] = "Сделайте себе собственную воду.",
-	["You are on my blacklist."] = "Вы в моем черном списке.",
-	["Service is temporarily disabled."] = "Сервис временно отключен.",
-	["Enter the correct name."] = "Введите правильное имя.",
-	["The total number of items should not exceed 120."] = "Общее количество предметов не должно превышать 120.",
-	["The quantity for both items can not be zero."] = "Количество для обоих предметов не может быть равно нулю.",
-	["If you want to ignore this player, then add it to the blacklist."] = "Если вы хотите игнорировать этого игрока, то добавьте его в черный список.",
-	["Expected string: '<%s> <%s> <%s>'. Note: the number must be a multiple of 20."] = "Ожидается строка: '<%s> <%s> <%s>'. Примечание: номер должен быть кратным 20.",
-	["The name of the player is expected."] = "Ожидается имя игрока.",
-	["I can't complete the trade right now. I'm out of %s."] = "Я не могу завершить обмен сейчас. У меня недостаточно %s.",
-	["Had a problem picking things up!"] = "Имеется проблема со взятием предмета!",		
-	["It is necessary to come closer."] = "Необходимо подойти ближе.",
-	["This player is not listed."] = "Этого игрока нет в списке.",
-	
-} end)
+L["Enable addon"] = 'Включить аддон'
+L["Trade with friends"] = "Обмен с друзьями"
+L["Trade with group"] = "Обмен с членами группы/рейда"
+L["Trade with guild"] = "Обмен с членами гильдии"
+L["Trade with other"] = "Обмен с другими"
+L["Whisper requests"] = "Запросы шепотом"
+
+L["General"] = 'Общее'
+L["Class filter"] = 'Классы'
+L["Exception list"] = 'Исключения'
+L["Black list"] = 'Черный список'
+
+L["On"] = "Вкл."
+L["Off"] = "Выкл."
+L["Player name"] = 'Имя игрока'
+L["Class"] = "Класс"
+L["Food"] = "Еда"
+L["Water"] = "Вода"
+L['Add'] = 'Добавить'
+L['Edit'] = 'Изменить'
+L["Note"] = "Примечание"
+L["Expected string"] = "Ожидается строка"
+
+L["added"] = 'добавлен'
+L["edited"] = 'изменен'
+L["removed"] = 'удален'
+
+L["<player name>"] = "<имя игрока>"
+L["<amount of food>"] = "<кол-во еды>"
+L["<amount of water>"] = "<кол-во воды>"
+L["Player <%s> was successfully %s."] = "Игрок <%s> был успешно %s."
+L["Enter the correct name."] = "Введите правильное имя."
+L["The numbers must be a multiple of 20."] = "Число должно быть кратным 20."
+L["Service is temporarily disabled."] = "Сервис временно отключен."
+L["The total number of items should not exceed 120."] = "Общее количество предметов не должно превышать 120."
+L["The quantity for both items can not be zero."] = "Количество для обоих предметов не может быть равно нулю."
+L["If you want to ignore this player, then add it to the blacklist."] = "Если вы хотите игнорировать этого игрока, то добавьте его в черный список."
+L["It is necessary to come closer."] = "Необходимо подойти ближе."
+L["You are on my blacklist."] = "Вы в моем черном списке."
+L["I can't complete the trade right now. I'm out of %s."] = "Я не могу завершить обмен сейчас. У меня недостаточно %s."
+L["Had a problem picking things up!"] = "Имеется проблема со взятием предмета!"
+L["To add the current target, instead of the name, you can write '%t'."] = "Для добавления текущей цели, вместо имени можно записать '%t'."
+
+L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."] = "Нажмите ПКМ на кнопку миникарты, чтобы открыть настройки.\nНажмите на пункт в подсказке для быстрого управления аддоном."
+L["Do you really want to reset the settings to their default values?"] = "Вы действительно хотите сбросить настройки до значений по умолчанию?"
+L["All settings are reset to default values."] = "Все настройки сброшены до значения по умолчанию."

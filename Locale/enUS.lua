@@ -1,112 +1,66 @@
-local L = AceLibrary('AceLocale-2.2'):new('Caterer')
+local L = LibStub("AceLocale-3.0"):NewLocale("Caterer", "enUS", true)
+if not L then return end
 
-L:RegisterTranslations('enUS', function() return {
-	
-	["enabled"] = true,
-	["disabled"] = true,
-	["Attention! Addon %s is not designed for your class. It must be disabled."] = true,
-	["loaded"] = true,
-	["LeftClick to toggle addon.\nRightClick to open dropdown menu.\nLeftClick on the point tooltip to quickly manage the addon."] = true,
-	["Trade with friends"] = true,
-	["Trade with group"] = "Trade with group/raid members",
-	["Trade with guild"] = "Trade with guild members",
-	["Trade with other"] = true,
-	["Class settings"] = true,
-	["Class"] = true,
-	["nil"] = true,
-	["On"] = true,
-	["Off"] = true,
-	
-	--Food
-	["Conjured Cinnamon Roll"] = true,
-	["Conjured Sweet Roll"] = true,
-	["Conjured Sourdough"] = true,
-	["Conjured Pumpernickel"] = true,
-	["Conjured Rye"] = true,
-	["Conjured Bread"] = true,
-	["Conjured Muffin"] = true,
-	--Water
-	["Conjured Crystal Water"] = true,
-	["Conjured Sparkling Water"] = true,
-	["Conjured Crystal Water"] = true,
-	["Conjured Sparkling Water"] = true,
-	["Conjured Mineral Water"] = true,
-	["Conjured Spring Water"] = true,
-	["Conjured Purified Water"] = true,
-	["Conjured Fresh Water"] = true,
-	["Conjured Water"] = true,
-	
-	--Options
-	["Food"] = true,
-	["Set food for trades."] = true,
-	["Water"] = true,
-	["Set water for trades."] = true,
-	["Filter"] = true,
-	["Filter options."] = true,
-	["Quantity"] = true,
-	["Quantity options."] = true,
-	["Set items quantity."] = true,
-	["Set quantity for food."] = true,
-	["Set quantity for water."] = true,
-	["Add to tooltip"] = true,
-	["Adds the current settings to the tooltip."] = true,
-	["Trade"] = true,
-	["Trade options."] = true,
-	["Friends"] = true,
-	["Toggle trade with friends."] = true,
-	["Group/Raid members"] = true,
-	["Toggle trade with group/raid members."] = true,
-	["Guild members"] = true,
-	["Toggle trade with guild members."] = true,
-	["Other players"] = true,
-	["Toggle trade with other players."] = true,
-	["List of exceptions"] = true,
-	["Exception list options."] = true,
-	["Blacklist"] = true,
-	["Blacklist options."] = true,
-	["Add"] = true,
-	["Edit"] = true,
-	["%s a player."] = true,
-	["Usage"] = true,
-	["player name"] = true,
-	["amount of food"] = true,
-	["amount of water"] = true,
-	["Player"] = true,
-	["%s was successfully %s."] = true,
-	["added"] = true,
-	["edited"] = true,
-	["removed"] = true,
-	["Remove"] = true,
-	["Remove a player from the list."] = true,
-	["Print"] = true,
-	["Printing a list."] = true,
-	["The list is empty."] = true,
-	["Clear"] = true,
-	["Completely clears the entire list."] = true,
-	["Nothing to clean."] = true,
-	["Do you really want to clear this list?"] = true,
-	["The list has been successfully cleared."] = true,
-	["Adds the list of exceptions to the tooltip."] = true,
-	["Whisper requests"] = true,
-	["Toggle whisper requests."] = true,
-	["Reset"] = true,
-	["Reset all settings."] = true,
-	["Do you really want to reset the settings to their default values?"] = true,
-	["All settings are reset to default value."] = true,
-	
-	--Errors
-	["Make yourself your own water."] = true,
-	["You are on my blacklist."] = true,
-	["Service is temporarily disabled."] = true,
-	["Enter the correct name."] = true,
-	["The total number of items should not exceed 120."] = true,
-	["The quantity for both items can not be zero."] = true,
-	["If you want to ignore this player, then add it to the blacklist."] = true,
-	["Expected string: '<%s> <%s> <%s>'. Note: the number must be a multiple of 20."] = true,
-	["The name of the player is expected."] = true,
-	["I can't complete the trade right now. I'm out of %s."] = true,
-	["Had a problem picking things up!"] = true,		
-	["It is necessary to come closer."] = true,
-	["This player is not listed."] = true,
+--Food
+L["Conjured Cinnamon Roll"] = true
+L["Conjured Sweet Roll"] = true
+L["Conjured Sourdough"] = true
+L["Conjured Pumpernickel"] = true
+L["Conjured Rye"] = true
+L["Conjured Bread"] = true
+L["Conjured Muffin"] = true
+--Water
+L["Conjured Crystal Water"] = true
+L["Conjured Sparkling Water"] = true
+L["Conjured Mineral Water"] = true
+L["Conjured Spring Water"] = true
+L["Conjured Purified Water"] = true
+L["Conjured Fresh Water"] = true
+L["Conjured Water"] = true
 
-} end)
+L["Enable addon"] = true
+L["Trade with friends"] = true
+L["Trade with group"] = "Trade with group/raid members"
+L["Trade with guild"] = "Trade with guild members"
+L["Trade with other"] = "Trade with other players"
+L["Whisper requests"] = true
+
+L["General"] = true
+L["Class filter"] = true
+L["Exception list"] = true
+L["Black list"] = true
+
+L["On"] = true
+L["Off"] = true
+L["Player name"] = true
+L["Class"] = true
+L["Food"] = true
+L["Water"] = true
+L['Add'] = true
+L['Edit'] = true
+L["Note"] = true
+L["Expected string"] = true
+
+L["added"] = true
+L["edited"] = true
+L["removed"] = true
+
+L["<player name>"] = true
+L["<amount of food>"] = true
+L["<amount of water>"] = true
+L["Player <%s> was successfully %s."] = true
+L["Enter the correct name."] = true
+L["The numbers must be a multiple of 20."] = true
+L["Service is temporarily disabled."] = true
+L["The total number of items should not exceed 120."] = true
+L["The quantity for both items can not be zero."] = true
+L["If you want to ignore this player, then add it to the blacklist."] = true
+L["It is necessary to come closer."] = true
+L["You are on my blacklist."] = true
+L["I can't complete the trade right now. I'm out of %s."] = true
+L["Had a problem picking things up!"] = true
+L["To add the current target, instead of the name, you can write '%t'."] = true
+
+L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."] = true
+L["Do you really want to reset the settings to their default values?"] = true
+L["All settings are reset to default values."] = true

@@ -1,10 +1,10 @@
 ## Interface: 11200
-## Title: Caterer |cff7fff7f -Ace2-|r
+## Title: Caterer
 ## Notes: Auto-trades preset stack counts of water & food to players opening trade.
 ## Notes-ruRU: Автоматическая раздача еды и воды для игроков, открывающих торговлю.
 ## Author: Artur91425
-## Version: 0.3.7
-## SavedVariablesPerCharacter: CatererDB, CatererFuDB
+## Version: 1.4
+## SavedVariablesPerCharacter: CatererDB
 
 ## X-Date: 12.12.2017
 ## X-Credits: Original author Pik/Silvermoon
@@ -12,11 +12,14 @@
 ## X-Category: Mage 
 ## X-Commands: /caterer, /cater, /cat
 
+compatibility\luaAPI.lua
+compatibility\wowAPI.lua
+
 embeds.xml
 
-Locale\enUS.lua
-Locale\ruRU.lua
+locale\enUS.lua
+locale\ruRU.lua
 
-Caterer.lua
-Options.lua
-CatererFu.lua
+core.lua
+template.xml
+options.lua
