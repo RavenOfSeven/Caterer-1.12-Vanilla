@@ -142,6 +142,12 @@ container.Bottom:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
 container.Bottom:SetPoint('BOTTOMLEFT', container.BottomLeft, 'BOTTOMRIGHT')
 container.Bottom:SetPoint('BOTTOMRIGHT', container.BottomRight, 'BOTTOMLEFT')
 container.Bottom:SetTexCoord(.8, .95, 0, 1)
+container.Spacer1 = container:CreateTexture(nil, 'BACKGROUND')
+container.Spacer1:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
+container.Spacer1:SetPoint('LEFT', container.TopLeft, 'RIGHT')
+container.Spacer2 = container:CreateTexture(nil, 'BACKGROUND')
+container.Spacer2:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
+container.Spacer2:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.tabs = {}
 container.frames = {}
@@ -153,17 +159,6 @@ container.tabs[1]:SetPoint('BOTTOMLEFT', container, 'TOPLEFT', 6, -2)
 container.tabs[1]:SetText(L["General"])
 container.tabs[1]:SetID(1)
 container.tabs[1]:SetScript('OnClick', function() container:Tab_OnClick() end)
-container.tabs[1].spacer = {}
-container.tabs[1].spacer[1] = container.tabs[1]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[1].spacer[1]:Hide()
-container.tabs[1].spacer[1]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[1].spacer[1]:SetPoint('LEFT', container.TopLeft, 'RIGHT')
-container.tabs[1].spacer[1]:SetPoint('BOTTOMRIGHT', container.tabs[1], 'BOTTOMLEFT', 11, -7)
-container.tabs[1].spacer[2] = container.tabs[1]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[1].spacer[2]:Hide()
-container.tabs[1].spacer[2]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[1].spacer[2]:SetPoint('BOTTOMLEFT', container.tabs[1], 'BOTTOMRIGHT', -10, -7)
-container.tabs[1].spacer[2]:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.frames[1] = CreateFrame('Frame', container:GetName()..'Frame1', container)
 container.frames[1]:SetAllPoints()
@@ -248,17 +243,6 @@ container.tabs[2]:SetPoint('LEFT', container.tabs[1], 'RIGHT', -10, 0)
 container.tabs[2]:SetText(L["Class filter"])
 container.tabs[2]:SetID(2)
 container.tabs[2]:SetScript('OnClick', function() container:Tab_OnClick() end)
-container.tabs[2].spacer = {}
-container.tabs[2].spacer[1] = container.tabs[2]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[2].spacer[1]:Hide()
-container.tabs[2].spacer[1]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[2].spacer[1]:SetPoint('LEFT', container.TopLeft, 'RIGHT')
-container.tabs[2].spacer[1]:SetPoint('BOTTOMRIGHT', container.tabs[2], 'BOTTOMLEFT', 11, -7)
-container.tabs[2].spacer[2] = container.tabs[2]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[2].spacer[2]:Hide()
-container.tabs[2].spacer[2]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[2].spacer[2]:SetPoint('BOTTOMLEFT', container.tabs[2], 'BOTTOMRIGHT', -9, -7)
-container.tabs[2].spacer[2]:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.frames[2] = CreateFrame('Frame', container:GetName()..'Frame2', container)
 container.frames[2]:Hide()
@@ -357,17 +341,6 @@ container.tabs[3]:SetPoint('LEFT', container.tabs[2], 'RIGHT', -10, 0)
 container.tabs[3]:SetText(L["Exception list"])
 container.tabs[3]:SetID(3)
 container.tabs[3]:SetScript('OnClick', function() container:Tab_OnClick() end)
-container.tabs[3].spacer = {}
-container.tabs[3].spacer[1] = container.tabs[3]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[3].spacer[1]:Hide()
-container.tabs[3].spacer[1]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[3].spacer[1]:SetPoint('LEFT', container.TopLeft, 'RIGHT')
-container.tabs[3].spacer[1]:SetPoint('BOTTOMRIGHT', container.tabs[3], 'BOTTOMLEFT', 11, -7)
-container.tabs[3].spacer[2] = container.tabs[3]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[3].spacer[2]:Hide()
-container.tabs[3].spacer[2]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[3].spacer[2]:SetPoint('BOTTOMLEFT', container.tabs[3], 'BOTTOMRIGHT', -9, -7)
-container.tabs[3].spacer[2]:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.frames[3] = CreateFrame('Frame', container:GetName()..'Frame3', container)
 container.frames[3]:Hide()
@@ -502,7 +475,6 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i].delete:SetScript('OnClick', function()
 		local btn = this:GetParent()
 		config:RemovePlayer(btn.data.name, 'exceptionList', exception_frame)
-		
 		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
 	end)
 end
@@ -539,17 +511,6 @@ container.tabs[4]:SetPoint('LEFT', container.tabs[3], 'RIGHT', -10, 0)
 container.tabs[4]:SetText(L["Black list"])
 container.tabs[4]:SetID(4)
 container.tabs[4]:SetScript('OnClick', function() container:Tab_OnClick() end)
-container.tabs[4].spacer = {}
-container.tabs[4].spacer[1] = container.tabs[4]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[4].spacer[1]:Hide()
-container.tabs[4].spacer[1]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[4].spacer[1]:SetPoint('LEFT', container.TopLeft, 'RIGHT')
-container.tabs[4].spacer[1]:SetPoint('BOTTOMRIGHT', container.tabs[4], 'BOTTOMLEFT', 11, -7)
-container.tabs[4].spacer[2] = container.tabs[4]:CreateTexture(nil, 'BACKGROUND')
-container.tabs[4].spacer[2]:Hide()
-container.tabs[4].spacer[2]:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
-container.tabs[4].spacer[2]:SetPoint('BOTTOMLEFT', container.tabs[4], 'BOTTOMRIGHT', -9, -7)
-container.tabs[4].spacer[2]:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.frames[4] = CreateFrame('Frame', container:GetName()..'Frame4', container)
 container.frames[4]:Hide()
@@ -661,7 +622,6 @@ for i = 1, BLACKLIST_TO_DISPLAY do
 	btns[i].delete:SetScript('OnClick', function()
 		local btn = this:GetParent()
 		config:RemovePlayer(btn.data.name, 'blackList', blacklist_frame)
-		
 		if blacklist_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
 	end)
 end
@@ -712,17 +672,12 @@ end
 function container:Tab_OnClick()
 	if self.selectedTab == this:GetID() then return end
 	PlaySound('igCharacterInfoTab')
-	local prev_tab = self.selectedTab
-	PanelTemplates_Tab_OnClick(self) -- update selectedTab
-	local cur_tab = self.selectedTab
+	container.frames[container.selectedTab]:Hide()
+	PanelTemplates_Tab_OnClick(self, container) -- update selectedTab
+	container.frames[container.selectedTab]:Show()
 	
-	self.frames[prev_tab]:Hide()
-	self.frames[cur_tab]:Show()
-	
-	self.tabs[prev_tab].spacer[1]:Hide()
-	self.tabs[prev_tab].spacer[2]:Hide()
-	self.tabs[cur_tab].spacer[1]:Show()
-	self.tabs[cur_tab].spacer[2]:Show()
+	container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
+	container.Spacer2:SetPoint('BOTTOMLEFT', container.tabs[container.selectedTab], 'BOTTOMRIGHT', -9, -7)
 end
 
 function config:Update_List(list, size_changed)
@@ -1009,8 +964,8 @@ end)
 ---------------------------------------------------
 PanelTemplates_SetNumTabs(container, getn(container.tabs))
 PanelTemplates_SetTab(container, 1)
-container.tabs[1].spacer[1]:Show()
-container.tabs[1].spacer[2]:Show()
+container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
+container.Spacer2:SetPoint('BOTTOMLEFT', container.tabs[container.selectedTab], 'BOTTOMRIGHT', -9, -7)
 
 config.name = addon_name
 config.default = function() config:SetDefaultSettings() end
