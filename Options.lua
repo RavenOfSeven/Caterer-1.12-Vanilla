@@ -5,6 +5,10 @@ local type = _G.type
 local pairs = _G.pairs
 local print = _G.print
 local tonumber = _G.tonumber
+local cos = _G.math.cos
+local sin = _G.math.sin
+local rad = _G.math.rad
+local sqrt = _G.math.sqrt
 local fmod = _G.math.fmod
 local floor = _G.math.floor
 local find = _G.string.find
@@ -390,21 +394,42 @@ exception_frame.edit:SetScript('OnEnterPressed', function()
 	end
 end)
 
-exception_frame.header_name = CreateFrame("Button", exception_frame:GetName()..'Header_name', exception_frame, "WhoFrameColumnHeaderTemplate")
-exception_frame.header_name:SetText(L["Player name"])
-exception_frame.header_name:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 10, -32)
+exception_frame.sort_arrow = exception_frame:CreateTexture(exception_frame:GetName()..'SortArrow', "ARTWORK")
+exception_frame.sort_arrow:SetTexture([[Interface\Buttons\UI-SortArrow]])
+exception_frame.sort_arrow:SetWidth(15)
+exception_frame.sort_arrow:SetHeight(10)
 
-exception_frame.header_food = CreateFrame("Button", exception_frame:GetName()..'Header_food', exception_frame, "WhoFrameColumnHeaderTemplate")
-exception_frame.header_food:SetText(L['Food'])
-exception_frame.header_food:SetPoint('LEFT', exception_frame.header_name, 'RIGHT', 0, 0)
+exception_frame.header = {}
+exception_frame.header.name = CreateFrame("Button", exception_frame:GetName()..'Header_name', exception_frame, "WhoFrameColumnHeaderTemplate")
+exception_frame.header.name:SetText(L["Player name"])
+exception_frame.header.name:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 10, -32)
+exception_frame.header.name:SetScript('OnClick', function()
+	exception_frame.sorting[1] = exception_frame.sorting[2] == 'name' and exception_frame.sorting[1] == '<' and '>' or '<'
+	exception_frame.sorting[2] = 'name'
+	exception_frame:UpdateList()
+end)
 
-exception_frame.header_water = CreateFrame("Button", exception_frame:GetName()..'Header_water', exception_frame, "WhoFrameColumnHeaderTemplate")
-exception_frame.header_water:SetText(L['Water'])
-exception_frame.header_water:SetPoint('LEFT', exception_frame.header_food, 'RIGHT', 0, 0)
+exception_frame.header.food = CreateFrame("Button", exception_frame:GetName()..'Header_food', exception_frame, "WhoFrameColumnHeaderTemplate")
+exception_frame.header.food:SetText(L['Food'])
+exception_frame.header.food:SetPoint('LEFT', exception_frame.header.name, 'RIGHT', 0, 0)
+exception_frame.header.food:SetScript('OnClick', function()
+	exception_frame.sorting[1] = exception_frame.sorting[2] == 'food' and exception_frame.sorting[1] == '<' and '>' or '<'
+	exception_frame.sorting[2] = 'food'
+	exception_frame:UpdateList()
+end)
+
+exception_frame.header.water = CreateFrame("Button", exception_frame:GetName()..'Header_water', exception_frame, "WhoFrameColumnHeaderTemplate")
+exception_frame.header.water:SetText(L['Water'])
+exception_frame.header.water:SetPoint('LEFT', exception_frame.header.food, 'RIGHT', 0, 0)
+exception_frame.header.water:SetScript('OnClick', function()
+	exception_frame.sorting[1] = exception_frame.sorting[2] == 'water' and exception_frame.sorting[1] == '<' and '>' or '<'
+	exception_frame.sorting[2] = 'water'
+	exception_frame:UpdateList()
+end)
 
 exception_frame.btns = {}
-local first_btn_offsetY = -select(5, exception_frame.header_name:GetPoint()) + exception_frame.header_name:GetHeight()
-local free_height = exception_frame:GetHeight()-exception_frame.header_name:GetHeight()+select(5, exception_frame.header_name:GetPoint())
+local first_btn_offsetY = -select(5, exception_frame.header.name:GetPoint()) + exception_frame.header.name:GetHeight()
+local free_height = exception_frame:GetHeight()-exception_frame.header.name:GetHeight()+select(5, exception_frame.header.name:GetPoint())
 local EXCEPTIONLIST_BTN_HEIGHT = 16
 local EXCEPTIONLIST_TO_DISPLAY = floor(free_height/EXCEPTIONLIST_BTN_HEIGHT)
 local btns = exception_frame.btns
@@ -500,6 +525,22 @@ end)
 
 -- Functions
 ---------------------------------------------------
+local s2 = sqrt(2)
+local function CalculateCorner(angle)
+  local r = rad(angle)
+	local x, y = 0.5+cos(r)/s2, 0.5+sin(r)/s2
+  return x, y
+end
+
+local function RotateTexture(texture, angle)
+  local LRx, LRy = CalculateCorner(angle + 45)  -- 0 + 45
+  local LLx, LLy = CalculateCorner(angle + 135) -- 90 + 45
+  local ULx, ULy = CalculateCorner(angle + 225) -- 180 + 45
+  local URx, URy = CalculateCorner(angle + 315) -- 270 + 45
+
+  texture:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
+end
+
 local function CopyTable(t)
 	local r_t = {}
 	for k, v in pairs(t) do
@@ -518,8 +559,22 @@ local function GetIterateKeyTable(t)
 end
 
 local function SortTable(t)
-	tsort(t, function(a, b) return a < b end)
-	return t
+	local sort_type1, sort_type2 = exception_frame.sorting[1], exception_frame.sorting[2]
+	local n_t = {}
+	for i, name in pairs(t) do
+		n_t[i] = {}
+		n_t[i].name = name
+		n_t[i].food = exception_frame.exceptionList[name].food
+		n_t[i].water = exception_frame.exceptionList[name].water
+	end
+	local function sort1(a, b) return (a[sort_type2] and b[sort_type2]) and a[sort_type2] < b[sort_type2] end
+	local function sort2(a, b) return (a[sort_type2] and b[sort_type2]) and a[sort_type2] > b[sort_type2] end
+	tsort(n_t, sort_type1 == '<' and sort1 or sort2)
+	local r_t = {}
+	for i, v in pairs(n_t) do
+		r_t[i] = v.name
+	end
+	return r_t
 end
 
 function container:Tab_OnClick(self)
@@ -554,19 +609,31 @@ function class_filter:CheckAndUpdateValues(self, class, type)
 	end
 end
 
+function exception_frame:UpdateSortArrow()	
+	local sort_1, sort_2 = exception_frame.sorting[1], exception_frame.sorting[2]
+	local texture = self.sort_arrow
+	if sort_1 == '>' then
+		RotateTexture(texture, 180)
+		texture:SetPoint("LEFT", self.header[sort_2]:GetFontString(), "RIGHT", -3, 0)
+	else
+		RotateTexture(texture, 0)
+		texture:SetPoint("LEFT", self.header[sort_2]:GetFontString(), "RIGHT", 3, -2)
+	end
+end
+
 function exception_frame:UpdateTextAreaWidth(shift)
 	local btn_width = self:GetWidth() - shift
-	local header_name_offsetX = select(4, self.header_name:GetPoint())
+	local header_name_offsetX = select(4, self.header.name:GetPoint())
 	local btn_delete_offsetX = -select(4, btns[1].delete:GetPoint())*2 + btns[1].delete:GetWidth()
 	local btn_width_for_data = btn_width - btn_delete_offsetX
-	WhoFrameColumn_SetWidth(btn_width_for_data*2/3 - header_name_offsetX, self.header_name)
-	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header_food)
-	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header_water)
+	WhoFrameColumn_SetWidth(btn_width_for_data*2/3 - header_name_offsetX, self.header.name)
+	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header.food)
+	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header.water)
 	for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 		btns[i]:SetWidth(btn_width)
-		btns[i].name:SetWidth(self.header_name:GetWidth() - header_name_offsetX)
-		btns[i].food:SetWidth(self.header_food:GetWidth())
-		btns[i].water:SetWidth(self.header_water:GetWidth())
+		btns[i].name:SetWidth(self.header.name:GetWidth() - header_name_offsetX)
+		btns[i].food:SetWidth(self.header.food:GetWidth())
+		btns[i].water:SetWidth(self.header.water:GetWidth())
 	end
 end
 
@@ -591,6 +658,8 @@ function exception_frame:UpdateList(size_changed)
 	local btns = exception_frame.btns
 	local index
 	
+	exception_frame:UpdateSortArrow()
+
 	for i=1, EXCEPTIONLIST_TO_DISPLAY do
 		index = i + offset
 		if index > num_exceptions then
@@ -705,6 +774,7 @@ function config:UpdateConfig()
 		class_filter.classes[i].food:SetText(CatererDB.tradeCount[upper(class)].food or '')
 		class_filter.classes[i].water:SetText(CatererDB.tradeCount[upper(class)].water or '')
 	end
+	exception_frame.sorting = {CatererDB.exceptionList_sort[1], CatererDB.exceptionList_sort[2]}
 	exception_frame.exceptionList = CopyTable(CatererDB.exceptionList)
 	exception_frame:UpdateList(true)
 end
@@ -736,6 +806,7 @@ function config:SaveChanges()
 		CatererDB.tradeCount[upper(class)].water = tonumber(class_filter.classes[i].water:GetText())
 	end
 	
+	CatererDB.exceptionList_sort = {exception_frame.sorting[1], exception_frame.sorting[2]}
 	CatererDB.exceptionList = CopyTable(exception_frame.exceptionList)
 end
 

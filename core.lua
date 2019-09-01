@@ -90,6 +90,10 @@ addon.defaults = {
 		radius = 80,
 	},
 	exceptionList = {},
+	exceptionList_sort = {
+		[1] = '>',
+		[2] = 'name',
+	},
 	whisperRequest = false,
 	tradeWhat = {food = 22895, water = 8079},
 	tradeCount = {
