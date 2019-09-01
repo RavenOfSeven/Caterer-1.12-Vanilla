@@ -942,23 +942,16 @@ end
 ---------------------------------------------------
 local orig_SendWho = SendWho
 function SendWho(str)
-	if exception_frame.edit.focus or blacklist_frame.edit.focus then return end
-	orig_SendWho(str)
-end
-
-hooksecurefunc("SetItemRef", function(link)
-	if not find(link, 'player') then return end
-	local frame
 	if exception_frame.edit.focus and exception_frame.edit:GetText() == "" then
-		frame = exception_frame
+		local name = match(str, '-(.+)-?')
+		exception_frame.edit:Insert(name)
 	elseif blacklist_frame.edit.focus and blacklist_frame.edit:GetText() == "" then
-		frame = exception_frame
+		local name = match(str, '-(.+)-?')
+		blacklist_frame.edit:Insert(name)
 	else
-		return
+		orig_SendWho(str)
 	end
-	local name = match(link, '^player:(.-)$')
-	frame.edit:Insert(name)
-end)
+end
 
 -- OnLoad
 ---------------------------------------------------
