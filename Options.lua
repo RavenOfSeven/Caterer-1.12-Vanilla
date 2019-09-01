@@ -518,7 +518,6 @@ local blacklist_frame = container.frames[4]
 blacklist_frame.edit = CreateFrame('EditBox', blacklist_frame:GetName()..'Input', blacklist_frame, 'InputBoxTemplate')
 blacklist_frame.edit:SetPoint('TOPLEFT', 16, -10)
 blacklist_frame.edit:SetPoint('TOPRIGHT', -16, -10)
-blacklist_frame.edit:SetMaxLetters(12)
 blacklist_frame.edit:SetHeight(21)
 blacklist_frame.edit:SetText(L["<player name>"])
 blacklist_frame.edit:SetFontObject('GameFontDisable')
