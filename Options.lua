@@ -158,7 +158,7 @@ container.tabs[1] = CreateFrame('Button', container:GetName()..'Tab1', container
 container.tabs[1]:SetPoint('BOTTOMLEFT', container, 'TOPLEFT', 6, -2)
 container.tabs[1]:SetText(L["General"])
 container.tabs[1]:SetID(1)
-container.tabs[1]:SetScript('OnClick', function() container:Tab_OnClick() end)
+container.tabs[1]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
 
 container.frames[1] = CreateFrame('Frame', container:GetName()..'Frame1', container)
 container.frames[1]:SetAllPoints()
@@ -240,7 +240,7 @@ container.tabs[2] = CreateFrame('Button', container:GetName()..'Tab2', container
 container.tabs[2]:SetPoint('LEFT', container.tabs[1], 'RIGHT', -10, 0)
 container.tabs[2]:SetText(L["Class filter"])
 container.tabs[2]:SetID(2)
-container.tabs[2]:SetScript('OnClick', function() container:Tab_OnClick() end)
+container.tabs[2]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
 
 container.frames[2] = CreateFrame('Frame', container:GetName()..'Frame2', container)
 container.frames[2]:Hide()
@@ -294,16 +294,19 @@ for i, v in pairs(classes) do
 	class.food:SetAutoFocus(false)
 	class.food:SetPoint('TOP', class_filter.classes[(i-1)].food, 'BOTTOM', offsetX, offsetY)
 	class.food:SetScript('OnEditFocusGained', function()
-		this.prev = this:GetText()
-		this:HighlightText()
+		local self = this
+		self.prev = self:GetText()
+		self:HighlightText()
 	end)
 	class.food:SetScript('OnEscapePressed', function()
-		this:SetText(this.prev)
-		this:ClearFocus()
+		local self = this
+		self:SetText(self.prev)
+		self:ClearFocus()
 	end)
 	class.food:SetScript('OnEnterPressed', function()
-		class_filter:CheckAndUpdateValues(class, 'food')
-		this:ClearFocus()
+		local self = this
+		class_filter:CheckAndUpdateValues(self, class, 'food')
+		self:ClearFocus()
 	end)
 	
 	class.water = CreateFrame('EditBox', class_filter:GetName()..class_text..'Water', class_filter, 'InputBoxTemplate')
@@ -314,16 +317,19 @@ for i, v in pairs(classes) do
 	class.water:SetAutoFocus(false)
 	class.water:SetPoint('TOP', class_filter.classes[(i-1)].water, 'BOTTOM', offsetX, offsetY)
 	class.water:SetScript('OnEditFocusGained', function()
-		this.prev = this:GetText()
-		this:HighlightText()
+		local self = this
+		self.prev = self:GetText()
+		self:HighlightText()
 	end)
 	class.water:SetScript('OnEscapePressed', function()
-		this:SetText(this.prev)
-		this:ClearFocus()
+		local self = this
+		self:SetText(self.prev)
+		self:ClearFocus()
 	end)
 	class.water:SetScript('OnEnterPressed', function()
-		class_filter:CheckAndUpdateValues(class, 'water')
-		this:ClearFocus()
+		local self = this
+		class_filter:CheckAndUpdateValues(self, class, 'water')
+		self:ClearFocus()
 	end)
 	if class_text == 'ROGUE' or class_text == 'WARRIOR' then class.water:Hide() end
 end
@@ -338,7 +344,7 @@ container.tabs[3] = CreateFrame('Button', container:GetName()..'Tab3', container
 container.tabs[3]:SetPoint('LEFT', container.tabs[2], 'RIGHT', -10, 0)
 container.tabs[3]:SetText(L["Exception list"])
 container.tabs[3]:SetID(3)
-container.tabs[3]:SetScript('OnClick', function() container:Tab_OnClick() end)
+container.tabs[3]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
 
 container.frames[3] = CreateFrame('Frame', container:GetName()..'Frame3', container)
 container.frames[3]:Hide()
@@ -353,31 +359,35 @@ exception_frame.edit:SetText(L["<player name>"]..' '..L["<amount of food>"]..' '
 exception_frame.edit:SetFontObject('GameFontDisable')
 exception_frame.edit:SetAutoFocus(false)
 exception_frame.edit:SetScript('OnEnter', function()
-	GameTooltip:SetOwner(this, 'ANCHOR_TOPLEFT')
+	local self = this
+	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."], nil, nil, nil, nil, true)
 end)
 exception_frame.edit:SetScript('OnLeave', function()
 	GameTooltip:Hide()
 end)
 exception_frame.edit:SetScript('OnEditFocusGained', function()
-	if this:GetText() == L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"] then
-		this:SetFontObject('GameFontWhite')
-		this:SetText('')
+	local self = this
+	if self:GetText() == L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"] then
+		self:SetFontObject('GameFontWhite')
+		self:SetText('')
 	end
-	this:HighlightText()
-	this.focus = true
+	self:HighlightText()
+	self.focus = true
 end)
 exception_frame.edit:SetScript('OnEditFocusLost', function()
-	if this:GetText() == '' then
-		this:SetFontObject('GameFontDisable')
-		this:SetText(L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"])
+	local self = this
+	if self:GetText() == '' then
+		self:SetFontObject('GameFontDisable')
+		self:SetText(L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"])
 	end
-	this.focus = false
+	self.focus = false
 end)
 exception_frame.edit:SetScript('OnEnterPressed', function()
-	local text = this:GetText()
+	local self = this
+	local text = self:GetText()
 	if text == '' then
-		this:ClearFocus()
+		self:ClearFocus()
 	else
 		config:AddPlayer(text, 'exceptionList', exception_frame)
 	end
@@ -430,10 +440,11 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 		btns[i]:SetPoint('TOPLEFT', btns[(i-1)], 'BOTTOMLEFT', 0, 0)
 	end
 	btns[i]:SetScript('OnClick', function()
+		local self = this
 		PlaySound('igMainMenuOptionCheckBoxOn')
 		exception_frame.edit:ClearFocus()
-		if not exception_frame.selected or exception_frame.selected ~= this.name:GetText() then
-			exception_frame.selected = this.name:GetText()
+		if not exception_frame.selected or exception_frame.selected ~= self.name:GetText() then
+			exception_frame.selected = self.name:GetText()
 			else
 			exception_frame.selected = nil
 		end
@@ -452,26 +463,29 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i].delete:SetAlpha(.5)
 	btns[i].delete.normalTexture:SetDesaturated(1)
 	btns[i].delete:SetScript('OnEnter', function()
-		GameTooltip:SetOwner(this, 'ANCHOR_TOPLEFT')
+		local self = this
+		GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 		GameTooltip:SetText(DELETE)
 		
-		this:SetAlpha(1)
-		this.normalTexture:SetDesaturated(0)
+		self:SetAlpha(1)
+		self.normalTexture:SetDesaturated(0)
 		
-		local btn = this:GetParent()
+		local btn = self:GetParent()
 		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end
 	end)
 	btns[i].delete:SetScript('OnLeave', function()
+		local self = this
 		GameTooltip:Hide()
 		
-		this:SetAlpha(.5)
-		this.normalTexture:SetDesaturated(1)
+		self:SetAlpha(.5)
+		self.normalTexture:SetDesaturated(1)
 		
-		local btn = this:GetParent()
+		local btn = self:GetParent()
 		if exception_frame.selected ~= btn.name:GetText() then btn:UnlockHighlight() end
 	end)
 	btns[i].delete:SetScript('OnClick', function()
-		local btn = this:GetParent()
+		local self = this
+		local btn = self:GetParent()
 		config:RemovePlayer(btn.data.name, 'exceptionList', exception_frame)
 		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
 	end)
@@ -508,7 +522,7 @@ container.tabs[4] = CreateFrame('Button', container:GetName()..'Tab4', container
 container.tabs[4]:SetPoint('LEFT', container.tabs[3], 'RIGHT', -10, 0)
 container.tabs[4]:SetText(L["Black list"])
 container.tabs[4]:SetID(4)
-container.tabs[4]:SetScript('OnClick', function() container:Tab_OnClick() end)
+container.tabs[4]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
 
 container.frames[4] = CreateFrame('Frame', container:GetName()..'Frame4', container)
 container.frames[4]:Hide()
@@ -523,31 +537,35 @@ blacklist_frame.edit:SetText(L["<player name>"])
 blacklist_frame.edit:SetFontObject('GameFontDisable')
 blacklist_frame.edit:SetAutoFocus(false)
 blacklist_frame.edit:SetScript('OnEnter', function()
-	GameTooltip:SetOwner(this, 'ANCHOR_TOPLEFT')
+	local self = this
+	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."], nil, nil, nil, nil, true)
 end)
 blacklist_frame.edit:SetScript('OnLeave', function()
 	GameTooltip:Hide()
 end)
 blacklist_frame.edit:SetScript('OnEditFocusGained', function()
-	if this:GetText() == L["<player name>"] then
-		this:SetFontObject('GameFontWhite')
-		this:SetText('')
+	local self = this
+	if self:GetText() == L["<player name>"] then
+		self:SetFontObject('GameFontWhite')
+		self:SetText('')
 	end
-	this:HighlightText()
-	this.focus = true
+	self:HighlightText()
+	self.focus = true
 end)
 blacklist_frame.edit:SetScript('OnEditFocusLost', function()
-	if this:GetText() == '' then
-		this:SetFontObject('GameFontDisable')
-		this:SetText(L["<player name>"])
+	local self = this
+	if self:GetText() == '' then
+		self:SetFontObject('GameFontDisable')
+		self:SetText(L["<player name>"])
 	end
-	this.focus = false
+	self.focus = false
 end)
 blacklist_frame.edit:SetScript('OnEnterPressed', function()
-	local text = this:GetText()
+	local self = this
+	local text = self:GetText()
 	if text == '' then
-		this:ClearFocus()
+		self:ClearFocus()
 	else
 		config:AddPlayer(text, 'blackList', blacklist_frame)
 	end
@@ -576,10 +594,11 @@ for i = 1, BLACKLIST_TO_DISPLAY do
 		btns[i]:SetPoint('TOPLEFT', btns[(i-1)], 'BOTTOMLEFT', 0, 0)
 	end
 	btns[i]:SetScript('OnClick', function()
+		local self = this
 		PlaySound('igMainMenuOptionCheckBoxOn')
 		blacklist_frame.edit:ClearFocus()
-		if not blacklist_frame.selected or blacklist_frame.selected ~= this.name:GetText() then
-			blacklist_frame.selected = this.name:GetText()
+		if not blacklist_frame.selected or blacklist_frame.selected ~= self.name:GetText() then
+			blacklist_frame.selected = self.name:GetText()
 			else
 			blacklist_frame.selected = nil
 		end
@@ -598,26 +617,29 @@ for i = 1, BLACKLIST_TO_DISPLAY do
 	btns[i].delete:SetAlpha(.5)
 	btns[i].delete.normalTexture:SetDesaturated(1)
 	btns[i].delete:SetScript('OnEnter', function()
-		GameTooltip:SetOwner(this, 'ANCHOR_TOPLEFT')
+		local self = this
+		GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 		GameTooltip:SetText(DELETE)
 		
-		this:SetAlpha(1)
-		this.normalTexture:SetDesaturated(0)
+		self:SetAlpha(1)
+		self.normalTexture:SetDesaturated(0)
 		
-		local btn = this:GetParent()
+		local btn = self:GetParent()
 		if blacklist_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end
 	end)
 	btns[i].delete:SetScript('OnLeave', function()
+		local self = this
 		GameTooltip:Hide()
 		
-		this:SetAlpha(.5)
-		this.normalTexture:SetDesaturated(1)
+		self:SetAlpha(.5)
+		self.normalTexture:SetDesaturated(1)
 		
-		local btn = this:GetParent()
+		local btn = self:GetParent()
 		if blacklist_frame.selected ~= btn.name:GetText() then btn:UnlockHighlight() end
 	end)
 	btns[i].delete:SetScript('OnClick', function()
-		local btn = this:GetParent()
+		local self = this
+		local btn = self:GetParent()
 		config:RemovePlayer(btn.data.name, 'blackList', blacklist_frame)
 		if blacklist_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
 	end)
@@ -666,11 +688,10 @@ local function SortTable(t)
 	return t
 end
 
-function container:Tab_OnClick()
-	if self.selectedTab == this:GetID() then return end
+function container:Tab_OnClick(self)
 	PlaySound('igCharacterInfoTab')
 	container.frames[container.selectedTab]:Hide()
-	PanelTemplates_Tab_OnClick(self, container) -- update selectedTab
+	PanelTemplates_Tab_OnClick(container) -- update selectedTab
 	container.frames[container.selectedTab]:Show()
 	
 	container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
@@ -705,17 +726,17 @@ function config:UpdateSelectedButton(list)
 	end
 end
 
-function class_filter:CheckAndUpdateValues(class, type)
+function class_filter:CheckAndUpdateValues(self, class, type)
 	local food = tonumber(class.food:GetText())
 	local water = tonumber(class.water:GetText())
 	if not food or not water then
-		this:SetText(this.prev)
+		self:SetText(self.prev)
 		elseif fmod(food, 20) ~= 0 or fmod(water, 20) ~= 0 then
-		this:SetText(this.prev)
+		self:SetText(self.prev)
 		return print(L["The numbers must be a multiple of 20."])
 		elseif food > 120 or water > 120 then
 		-- if one of them is more than 120, then cannot be EQUALIZE!
-		this:SetText(this.prev)
+		self:SetText(self.prev)
 		return print(L["The total number of items should not exceed 120."])
 		elseif food + water > 120 then
 		-- EQUALIZE the values ​​so that the total is 120!
