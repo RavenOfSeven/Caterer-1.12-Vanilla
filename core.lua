@@ -90,7 +90,6 @@ addon.defaults = {
 		radius = 80,
 	},
 	exceptionList = {},
-	blackList = {},
 	whisperRequest = false,
 	tradeWhat = {food = 22895, water = 8079},
 	tradeCount = {
@@ -217,6 +216,10 @@ function addon:TRADE_SHOW()
 		count = whisperCount
 	elseif CatererDB.exceptionList[NPCName] then
 		count = CatererDB.exceptionList[NPCName]
+		if count.food == 0 and count.water == 0 then
+			SendChatMessage('['..addon_name..'] '..L["You are on my blacklist."], 'WHISPER', nil, NPCName)
+			return CancelTrade()
+		end
 	else
 		count = CatererDB.tradeCount[NPCClass]
 	end
@@ -278,12 +281,6 @@ end
 
 function addon:CheckTheTrade()
 	-- Check to see whether or not we should execute the trade.
-	local NPCName = lower(UnitName('NPC'))
-	if CatererDB.blackList[NPCName] then
-		SendChatMessage('['..addon_name..'] '..L["You are on my blacklist."], 'WHISPER', nil, NPCName)
-		return CancelTrade()
-	end
-	
 	local UnitInGroup, UnitInMyGuild, UnitInFriendList
 	
 	if UnitInParty('NPC') or UnitInRaid('NPC') then

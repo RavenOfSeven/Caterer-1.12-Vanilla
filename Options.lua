@@ -6,6 +6,7 @@ local pairs = _G.pairs
 local print = _G.print
 local tonumber = _G.tonumber
 local fmod = _G.math.fmod
+local floor = _G.math.floor
 local find = _G.string.find
 local match = _G.string.match
 local upper = _G.string.upper
@@ -40,7 +41,7 @@ StaticPopupDialogs["CATERER_CONFIRM_RESET_SETTINGS"] = {
 	whileDead = 1,
 }
 
-addon.config = CreateFrame('Frame', addon_name..'Config', UIParent)
+addon.config = CreateFrame('Frame', addon_name..'Config')
 local config = addon.config
 config:Hide()
 config:SetFrameStrata("HIGH")
@@ -175,7 +176,7 @@ end)
 
 general_frame.food_label = general_frame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 general_frame.food_label:SetPoint('TOPLEFT', general_frame.enabled, 'BOTTOMLEFT', 0, -30)
-general_frame.food_label:SetWidth(40)
+general_frame.food_label:SetWidth(50)
 general_frame.food_label:SetJustifyH("LEFT")
 general_frame.food_label:SetText(L["Food"]..':')
 general_frame.food = CreateFrame('Frame', general_frame:GetName()..'FoodDropdown', general_frame, 'UIDropDownMenuTemplate')
@@ -195,7 +196,7 @@ end)
 
 general_frame.water_label = general_frame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 general_frame.water_label:SetPoint('TOPLEFT', general_frame.food_label, 'BOTTOMLEFT', 0, -20)
-general_frame.water_label:SetWidth(40)
+general_frame.water_label:SetWidth(50)
 general_frame.water_label:SetJustifyH("LEFT")
 general_frame.water_label:SetText(L["Water"]..':')
 general_frame.water = CreateFrame('Frame', general_frame:GetName()..'WaterDropdown', general_frame, 'UIDropDownMenuTemplate')
@@ -336,10 +337,6 @@ end
 
 -- ExceptionList tab
 ---------------------------------------------------
-local EXCEPTIONLIST_TO_DISPLAY = 16
-local EXCEPTIONLIST_BTN_HEIGHT = 16
-local EXCEPTIONLIST_BTN_WIDTH = container:GetWidth() - 10 - 10
-
 container.tabs[3] = CreateFrame('Button', container:GetName()..'Tab3', container, 'OptionsFrameTabButtonTemplate')
 container.tabs[3]:SetPoint('LEFT', container.tabs[2], 'RIGHT', -10, 0)
 container.tabs[3]:SetText(L["Exception list"])
@@ -361,7 +358,7 @@ exception_frame.edit:SetAutoFocus(false)
 exception_frame.edit:SetScript('OnEnter', function()
 	local self = this
 	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
-	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."], nil, nil, nil, nil, true)
+	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."].."\n\n"..L["If you want to ignore the player, then set the quantity for both items to zero."], nil, nil, nil, nil, true)
 end)
 exception_frame.edit:SetScript('OnLeave', function()
 	GameTooltip:Hide()
@@ -389,53 +386,50 @@ exception_frame.edit:SetScript('OnEnterPressed', function()
 	if text == '' then
 		self:ClearFocus()
 	else
-		config:AddPlayer(text, 'exceptionList', exception_frame)
+		exception_frame:AddPlayer(text)
 	end
 end)
 
 exception_frame.header_name = CreateFrame("Button", exception_frame:GetName()..'Header_name', exception_frame, "WhoFrameColumnHeaderTemplate")
 exception_frame.header_name:SetText(L["Player name"])
 exception_frame.header_name:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 10, -32)
-WhoFrameColumn_SetWidth(EXCEPTIONLIST_BTN_WIDTH*2/3-18-10, exception_frame.header_name)
 
 exception_frame.header_food = CreateFrame("Button", exception_frame:GetName()..'Header_food', exception_frame, "WhoFrameColumnHeaderTemplate")
 exception_frame.header_food:SetText(L['Food'])
 exception_frame.header_food:SetPoint('LEFT', exception_frame.header_name, 'RIGHT', 0, 0)
-WhoFrameColumn_SetWidth(EXCEPTIONLIST_BTN_WIDTH*1/6, exception_frame.header_food)
 
 exception_frame.header_water = CreateFrame("Button", exception_frame:GetName()..'Header_water', exception_frame, "WhoFrameColumnHeaderTemplate")
 exception_frame.header_water:SetText(L['Water'])
 exception_frame.header_water:SetPoint('LEFT', exception_frame.header_food, 'RIGHT', 0, 0)
-WhoFrameColumn_SetWidth(EXCEPTIONLIST_BTN_WIDTH*1/6, exception_frame.header_water)
 
 exception_frame.btns = {}
+local first_btn_offsetY = -select(5, exception_frame.header_name:GetPoint()) + exception_frame.header_name:GetHeight()
+local free_height = exception_frame:GetHeight()-exception_frame.header_name:GetHeight()+select(5, exception_frame.header_name:GetPoint())
+local EXCEPTIONLIST_BTN_HEIGHT = 16
+local EXCEPTIONLIST_TO_DISPLAY = floor(free_height/EXCEPTIONLIST_BTN_HEIGHT)
 local btns = exception_frame.btns
 for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i] = CreateFrame('Button', exception_frame:GetName()..'Button'..i, exception_frame)
 	btns[i]:Hide()
 	btns[i]:SetID(i)
-	btns[i]:SetWidth(EXCEPTIONLIST_BTN_WIDTH)
 	btns[i]:SetHeight(EXCEPTIONLIST_BTN_HEIGHT)
 	btns[i]:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]])
 	btns[i]:GetHighlightTexture():SetBlendMode('ADD')
 	btns[i].name = btns[i]:CreateFontString(btns[i]:GetName()..'Text', 'BORDER', 'GameFontNormal')
-	btns[i].name:SetWidth(exception_frame.header_name:GetWidth() - 10)
-	btns[i].name:SetPoint('LEFT', 10, 0)
+	btns[i].name:SetPoint('LEFT', 20, 0)
 	btns[i].name:SetJustifyH('LEFT')
 	btns[i].name:SetJustifyV('MIDDLE')
 	btns[i].food = btns[i]:CreateFontString(btns[i]:GetName()..'Text', 'BORDER', 'GameFontNormal')
-	btns[i].food:SetWidth(exception_frame.header_food:GetWidth())
 	btns[i].food:SetPoint('LEFT', btns[i].name, 'RIGHT', 0, 0)
 	btns[i].food:SetJustifyH('CENTER')
 	btns[i].food:SetJustifyV('MIDDLE')
 	btns[i].water = btns[i]:CreateFontString(btns[i]:GetName()..'Text', 'BORDER', 'GameFontNormal')
-	btns[i].water:SetWidth(exception_frame.header_water:GetWidth())
 	btns[i].water:SetPoint('LEFT', btns[i].food, 'RIGHT', 0, 0)
 	btns[i].water:SetJustifyH('CENTER')
 	btns[i].water:SetJustifyV('MIDDLE')
 	
 	if i == 1 then
-		btns[i]:SetPoint('TOPLEFT', exception_frame.header_name, 'BOTTOMLEFT', 0, 0)
+		btns[i]:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 0, -first_btn_offsetY)
 		else
 		btns[i]:SetPoint('TOPLEFT', btns[(i-1)], 'BOTTOMLEFT', 0, 0)
 	end
@@ -448,14 +442,14 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 			else
 			exception_frame.selected = nil
 		end
-		config:UpdateSelectedButton('exceptionList')
+		exception_frame:UpdateSelectedButton()
 	end)
 	
 	btns[i].delete = CreateFrame('Button', btns[i]:GetName()..'DeleteButton', btns[i])
 	btns[i].delete:SetID(i)
 	btns[i].delete:SetWidth(18)
 	btns[i].delete:SetHeight(18)
-	btns[i].delete:SetPoint('RIGHT', -5, 0)
+	btns[i].delete:SetPoint('RIGHT', -10, 0)
 	btns[i].delete:SetNormalTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
 	btns[i].delete:SetHighlightTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
 	btns[i].delete:GetHighlightTexture():SetBlendMode('ADD')
@@ -486,7 +480,7 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i].delete:SetScript('OnClick', function()
 		local self = this
 		local btn = self:GetParent()
-		config:RemovePlayer(btn.data.name, 'exceptionList', exception_frame)
+		exception_frame:RemovePlayer(btn.data.name)
 		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
 	end)
 end
@@ -495,173 +489,13 @@ exception_frame.scroll = CreateFrame('ScrollFrame', exception_frame:GetName()..'
 exception_frame.scroll:SetPoint('TOPLEFT', btns[1], 0, 0)
 exception_frame.scroll:SetPoint('BOTTOMRIGHT', btns[getn(btns)], -2, 0)
 exception_frame.scroll:SetScript('OnShow', function()
-	WhoFrameColumn_SetWidth(EXCEPTIONLIST_BTN_WIDTH*2/3-18-10-16, exception_frame.header_name)
-	for i = 1, EXCEPTIONLIST_TO_DISPLAY do
-		btns[i]:SetWidth(EXCEPTIONLIST_BTN_WIDTH - 16)
-		btns[i].name:SetWidth(exception_frame.header_name:GetWidth() - 10)
-	end
+	exception_frame:UpdateTextAreaWidth(26)
 end)
 exception_frame.scroll:SetScript('OnHide', function()
-	WhoFrameColumn_SetWidth(EXCEPTIONLIST_BTN_WIDTH*2/3-18-10, exception_frame.header_name)
-	for i = 1, EXCEPTIONLIST_TO_DISPLAY do
-		btns[i]:SetWidth(EXCEPTIONLIST_BTN_WIDTH)
-		btns[i].name:SetWidth(exception_frame.header_name:GetWidth() - 10)
-	end
+	exception_frame:UpdateTextAreaWidth(0)
 end)
 exception_frame.scroll:SetScript('OnVerticalScroll', function()
-	FauxScrollFrame_OnVerticalScroll(EXCEPTIONLIST_BTN_HEIGHT, exception_frame.ExceptionList_Update)
-end)
-
--- Blacklist tab
----------------------------------------------------
-local BLACKLIST_TO_DISPLAY = 17
-local BLACKLIST_BTN_HEIGHT = 16
-local BLACKLIST_BTN_WIDTH = container:GetWidth() - 10 - 10
-
-container.tabs[4] = CreateFrame('Button', container:GetName()..'Tab4', container, 'OptionsFrameTabButtonTemplate')
-container.tabs[4]:SetPoint('LEFT', container.tabs[3], 'RIGHT', -10, 0)
-container.tabs[4]:SetText(L["Black list"])
-container.tabs[4]:SetID(4)
-container.tabs[4]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
-
-container.frames[4] = CreateFrame('Frame', container:GetName()..'Frame4', container)
-container.frames[4]:Hide()
-container.frames[4]:SetAllPoints()
-local blacklist_frame = container.frames[4]
-
-blacklist_frame.edit = CreateFrame('EditBox', blacklist_frame:GetName()..'Input', blacklist_frame, 'InputBoxTemplate')
-blacklist_frame.edit:SetPoint('TOPLEFT', 16, -10)
-blacklist_frame.edit:SetPoint('TOPRIGHT', -16, -10)
-blacklist_frame.edit:SetHeight(21)
-blacklist_frame.edit:SetText(L["<player name>"])
-blacklist_frame.edit:SetFontObject('GameFontDisable')
-blacklist_frame.edit:SetAutoFocus(false)
-blacklist_frame.edit:SetScript('OnEnter', function()
-	local self = this
-	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
-	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."], nil, nil, nil, nil, true)
-end)
-blacklist_frame.edit:SetScript('OnLeave', function()
-	GameTooltip:Hide()
-end)
-blacklist_frame.edit:SetScript('OnEditFocusGained', function()
-	local self = this
-	if self:GetText() == L["<player name>"] then
-		self:SetFontObject('GameFontWhite')
-		self:SetText('')
-	end
-	self:HighlightText()
-	self.focus = true
-end)
-blacklist_frame.edit:SetScript('OnEditFocusLost', function()
-	local self = this
-	if self:GetText() == '' then
-		self:SetFontObject('GameFontDisable')
-		self:SetText(L["<player name>"])
-	end
-	self.focus = false
-end)
-blacklist_frame.edit:SetScript('OnEnterPressed', function()
-	local self = this
-	local text = self:GetText()
-	if text == '' then
-		self:ClearFocus()
-	else
-		config:AddPlayer(text, 'blackList', blacklist_frame)
-	end
-end)
-
-
-blacklist_frame.btns = {}
-local btns = blacklist_frame.btns
-for i = 1, BLACKLIST_TO_DISPLAY do
-	btns[i] = CreateFrame('Button', blacklist_frame:GetName()..'Button'..i, blacklist_frame)
-	btns[i]:Hide()
-	btns[i]:SetID(i)
-	btns[i]:SetWidth(BLACKLIST_BTN_WIDTH)
-	btns[i]:SetHeight(BLACKLIST_BTN_HEIGHT)
-	btns[i]:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]])
-	btns[i]:GetHighlightTexture():SetBlendMode('ADD')
-	btns[i].name = btns[i]:CreateFontString(btns[i]:GetName()..'Text', 'BORDER', 'GameFontNormal')
-	btns[i].name:SetWidth(BLACKLIST_BTN_WIDTH - 18 - 5*2)
-	btns[i].name:SetPoint('LEFT', 10, 0)
-	btns[i].name:SetJustifyH('LEFT')
-	btns[i].name:SetJustifyV('MIDDLE')
-	
-	if i == 1 then
-		btns[i]:SetPoint('TOPLEFT', 10, -40)
-		else
-		btns[i]:SetPoint('TOPLEFT', btns[(i-1)], 'BOTTOMLEFT', 0, 0)
-	end
-	btns[i]:SetScript('OnClick', function()
-		local self = this
-		PlaySound('igMainMenuOptionCheckBoxOn')
-		blacklist_frame.edit:ClearFocus()
-		if not blacklist_frame.selected or blacklist_frame.selected ~= self.name:GetText() then
-			blacklist_frame.selected = self.name:GetText()
-			else
-			blacklist_frame.selected = nil
-		end
-		config:UpdateSelectedButton('blackList')
-	end)
-	
-	btns[i].delete = CreateFrame('Button', btns[i]:GetName()..'DeleteButton', btns[i])
-	btns[i].delete:SetID(i)
-	btns[i].delete:SetWidth(18)
-	btns[i].delete:SetHeight(18)
-	btns[i].delete:SetPoint('RIGHT', -5, 0)
-	btns[i].delete:SetNormalTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
-	btns[i].delete:SetHighlightTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
-	btns[i].delete:GetHighlightTexture():SetBlendMode('ADD')
-	btns[i].delete.normalTexture = btns[i].delete:GetNormalTexture()
-	btns[i].delete:SetAlpha(.5)
-	btns[i].delete.normalTexture:SetDesaturated(1)
-	btns[i].delete:SetScript('OnEnter', function()
-		local self = this
-		GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
-		GameTooltip:SetText(DELETE)
-		
-		self:SetAlpha(1)
-		self.normalTexture:SetDesaturated(0)
-		
-		local btn = self:GetParent()
-		if blacklist_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end
-	end)
-	btns[i].delete:SetScript('OnLeave', function()
-		local self = this
-		GameTooltip:Hide()
-		
-		self:SetAlpha(.5)
-		self.normalTexture:SetDesaturated(1)
-		
-		local btn = self:GetParent()
-		if blacklist_frame.selected ~= btn.name:GetText() then btn:UnlockHighlight() end
-	end)
-	btns[i].delete:SetScript('OnClick', function()
-		local self = this
-		local btn = self:GetParent()
-		config:RemovePlayer(btn.data.name, 'blackList', blacklist_frame)
-		if blacklist_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
-	end)
-end
-
-blacklist_frame.scroll = CreateFrame('ScrollFrame', blacklist_frame:GetName()..'ScrollFrame', blacklist_frame, 'FauxScrollFrameTemplate')
-blacklist_frame.scroll:SetPoint('TOPLEFT', btns[1], 0, 0)
-blacklist_frame.scroll:SetPoint('BOTTOMRIGHT', btns[getn(btns)], -2, 0)
-blacklist_frame.scroll:SetScript('OnShow', function()
-	for i = 1, BLACKLIST_TO_DISPLAY do
-		btns[i]:SetWidth(BLACKLIST_BTN_WIDTH - 16)
-		btns[i].name:SetWidth(BLACKLIST_BTN_WIDTH - 18 - 5*2 - 16)
-	end
-end)
-blacklist_frame.scroll:SetScript('OnHide', function()
-	for i = 1, BLACKLIST_TO_DISPLAY do
-		btns[i]:SetWidth(BLACKLIST_BTN_WIDTH)
-		btns[i].name:SetWidth(BLACKLIST_BTN_WIDTH - 18 - 5*2)
-	end
-end)
-blacklist_frame.scroll:SetScript('OnVerticalScroll', function()
-	FauxScrollFrame_OnVerticalScroll(BLACKLIST_BTN_HEIGHT, blacklist_frame.BlackList_Update)
+	FauxScrollFrame_OnVerticalScroll(EXCEPTIONLIST_BTN_HEIGHT, exception_frame.UpdateList)
 end)
 
 -- Functions
@@ -698,34 +532,6 @@ function container:Tab_OnClick(self)
 	container.Spacer2:SetPoint('BOTTOMLEFT', container.tabs[container.selectedTab], 'BOTTOMRIGHT', -9, -7)
 end
 
-function config:Update_List(list, size_changed)
-	if list == 'exceptionList' then
-		exception_frame:ExceptionList_Update(size_changed)
-		elseif list == 'blackList' then
-		blacklist_frame:BlackList_Update(size_changed)
-	end
-end
-
-function config:UpdateSelectedButton(list)
-	local frame, max_btns
-	if list == 'exceptionList' then
-		frame = exception_frame
-		max_btns = EXCEPTIONLIST_TO_DISPLAY
-		elseif list == 'blackList' then
-		frame = blacklist_frame
-		max_btns = BLACKLIST_TO_DISPLAY
-	end
-	local btns = frame.btns
-	
-	for i=1, max_btns do
-		if not btns[i].index then break end
-		btns[i]:UnlockHighlight()
-		if frame.selected and frame.selected == btns[i].name:GetText() then
-			btns[i]:LockHighlight()
-		end
-	end
-end
-
 function class_filter:CheckAndUpdateValues(self, class, type)
 	local food = tonumber(class.food:GetText())
 	local water = tonumber(class.water:GetText())
@@ -748,8 +554,36 @@ function class_filter:CheckAndUpdateValues(self, class, type)
 	end
 end
 
-function exception_frame:ExceptionList_Update(size_changed)
-	local list = config.exceptionList
+function exception_frame:UpdateTextAreaWidth(shift)
+	local btn_width = self:GetWidth() - shift
+	local header_name_offsetX = select(4, self.header_name:GetPoint())
+	local btn_delete_offsetX = -select(4, btns[1].delete:GetPoint())*2 + btns[1].delete:GetWidth()
+	local btn_width_for_data = btn_width - btn_delete_offsetX
+	WhoFrameColumn_SetWidth(btn_width_for_data*2/3 - header_name_offsetX, self.header_name)
+	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header_food)
+	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header_water)
+	for i = 1, EXCEPTIONLIST_TO_DISPLAY do
+		btns[i]:SetWidth(btn_width)
+		btns[i].name:SetWidth(self.header_name:GetWidth() - header_name_offsetX)
+		btns[i].food:SetWidth(self.header_food:GetWidth())
+		btns[i].water:SetWidth(self.header_water:GetWidth())
+	end
+end
+
+function exception_frame:UpdateSelectedButton()
+	local btns = self.btns
+	
+	for i=1, EXCEPTIONLIST_TO_DISPLAY do
+		if not btns[i].index then break end
+		btns[i]:UnlockHighlight()
+		if self.selected and self.selected == btns[i].name:GetText() then
+			btns[i]:LockHighlight()
+		end
+	end
+end
+
+function exception_frame:UpdateList(size_changed)
+	local list = exception_frame.exceptionList
 	local iterate_list = GetIterateKeyTable(list)
 	local sorted_list = SortTable(iterate_list)	
 	local offset = FauxScrollFrame_GetOffset(exception_frame.scroll)
@@ -775,94 +609,50 @@ function exception_frame:ExceptionList_Update(size_changed)
 			btns[i]:Show()
 		end
 	end
-	config:UpdateSelectedButton('exceptionList')
+	exception_frame:UpdateSelectedButton()
 	
 	if size_changed then
 		FauxScrollFrame_Update(exception_frame.scroll, num_exceptions, EXCEPTIONLIST_TO_DISPLAY, EXCEPTIONLIST_BTN_HEIGHT)
 	end
 end
 
-function blacklist_frame:BlackList_Update(size_changed)
-	local list = config.blackList
-	local iterate_list = GetIterateKeyTable(list)
-	local sorted_list = SortTable(iterate_list)	
-	local offset = FauxScrollFrame_GetOffset(blacklist_frame.scroll)
-	local num_black = getn(sorted_list)
-	local btns = blacklist_frame.btns
-	local index
+function exception_frame:AddPlayer(str)
+	local name, food, water = match(str, '([^%s]+) (%d+) (%d+)$')
+	if name == '%t' then name = UnitName('target') end
+	food, water = tonumber(food), tonumber(water)
 	
-	for i=1, BLACKLIST_TO_DISPLAY do
-		index = i + offset
-		if index > num_black then
-			btns[i]:Hide()
-			else
-			btns[i].index = index
-			btns[i].data = {}
-			btns[i].data.name = sorted_list[index]
-			
-			btns[i].name:SetText(addon:FirstToUpper(btns[i].data.name))
-			
-			btns[i]:Show()
-		end
+	if not (name and food and water) or fmod(food, 20) ~= 0 or fmod(water, 20) ~= 0 then
+		return print(L["Expected string"]..': '..L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"]..'. '..L["Note"]..': '..L["The numbers must be a multiple of 20."])
+		elseif food + water > 120 then
+		return print(L["The total number of items should not exceed 120."])
 	end
-	config:UpdateSelectedButton('blackList')
 	
-	if size_changed then
-		FauxScrollFrame_Update(blacklist_frame.scroll, num_black, BLACKLIST_TO_DISPLAY, BLACKLIST_BTN_HEIGHT)
+	name = lower(name)
+	local type
+	if self.exceptionList[name] then
+		type = '|cffDAA520'..L["edited"]..'|r'
+		else
+		type = '|cff00FF00'..L["added"]..'|r'
 	end
+	
+	self.exceptionList[name] = {['food'] = food, ['water'] = water}
+	local color_name = food+water == 0 and 'CD5C5C' or 'bfffff'
+	print(format(L["Player <%s> was successfully %s."], '|cff'..color_name..addon:FirstToUpper(name)..'|r', type))
+	self.edit:SetText('')
+	self.edit:ClearFocus()
+	self:UpdateList(true)
 end
 
-function config:AddPlayer(str, list, frame)
-	if list == 'exceptionList' then
-		local name, food, water = match(str, '([^%s]+) (%d+) (%d+)$')
-		if name == '%t' then name = UnitName('target') end
-		food, water = tonumber(food), tonumber(water)
-		
-		if not (name and food and water) or fmod(food, 20) ~= 0 or fmod(water, 20) ~= 0 then
-			return print(L["Expected string"]..': '..L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"]..'. '..L["Note"]..': '..L["The numbers must be a multiple of 20."])
-			elseif food + water > 120 then
-			return print(L["The total number of items should not exceed 120."])
-			elseif food + water == 0 then
-			return print(L["The quantity for both items can not be zero."]..' '..L["If you want to ignore this player, then add it to the blacklist."])
-		end
-		
-		name = lower(name)
-		local type
-		if self[list][name] then
-			type = '|cffDAA520'..L["edited"]..'|r'
-			else
-			type = '|cff00FF00'..L["added"]..'|r'
-		end
-		
-		self[list][name] = {['food'] = food, ['water'] = water}
-		print(format(L["Player <%s> was successfully %s."], '|cffbfffff'..addon:FirstToUpper(name)..'|r', type))
-		elseif list == 'blackList' then
-		local name = match(str, '([^%s]+)')
-		if name == '%t' then name = UnitName('target') end
-		
-		if not name then
-			return print(L["Expected string"]..': '..L["<player name>"])
-		end
-		
-		name = lower(name)
-		self[list][name] = true
-		print(format(L["Player <%s> was successfully %s."], '|cffCD5C5C'..addon:FirstToUpper(name)..'|r', '|cff00FF00'..L["added"]..'|r'))
-	end
-	frame.edit:SetText('')
-	frame.edit:ClearFocus()
-	self:Update_List(list, true)
-end
-
-function config:RemovePlayer(name, list, frame)
+function exception_frame:RemovePlayer(name)
 	name = lower(name)
 	
-	self[list][name] = nil
-	if frame.selected and lower(frame.selected) == name then
-		frame.selected = nil
+	self.exceptionList[name] = nil
+	if self.selected and lower(self.selected) == name then
+		self.selected = nil
 	end
 
 	print(format(L["Player <%s> was successfully %s."], '|cffbfffff'..addon:FirstToUpper(name)..'|r', '|cffFF0000'..L["removed"]..'|r'))
-	self:Update_List(list, true)
+	self:UpdateList(true)
 end
 
 function general_frame.enabled.setFunc(state)
@@ -915,10 +705,8 @@ function config:UpdateConfig()
 		class_filter.classes[i].food:SetText(CatererDB.tradeCount[upper(class)].food or '')
 		class_filter.classes[i].water:SetText(CatererDB.tradeCount[upper(class)].water or '')
 	end
-	self.exceptionList = CopyTable(CatererDB.exceptionList)
-	self:Update_List('exceptionList', true)
-	self.blackList = CopyTable(CatererDB.blackList)
-	self:Update_List('blackList', true)
+	exception_frame.exceptionList = CopyTable(CatererDB.exceptionList)
+	exception_frame:UpdateList(true)
 end
 
 function config:SetDefaultSettings()
@@ -948,8 +736,7 @@ function config:SaveChanges()
 		CatererDB.tradeCount[upper(class)].water = tonumber(class_filter.classes[i].water:GetText())
 	end
 	
-	CatererDB.exceptionList = CopyTable(self.exceptionList)
-	CatererDB.blackList = CopyTable(self.blackList)
+	CatererDB.exceptionList = CopyTable(exception_frame.exceptionList)
 end
 
 function config:CancelChanges()
@@ -963,9 +750,6 @@ function SendWho(str)
 	if exception_frame.edit.focus and exception_frame.edit:GetText() == "" then
 		local name = match(str, '-(.+)-?')
 		exception_frame.edit:Insert(name)
-	elseif blacklist_frame.edit.focus and blacklist_frame.edit:GetText() == "" then
-		local name = match(str, '-(.+)-?')
-		blacklist_frame.edit:Insert(name)
 	else
 		orig_SendWho(str)
 	end
@@ -977,6 +761,7 @@ PanelTemplates_SetNumTabs(container, getn(container.tabs))
 PanelTemplates_SetTab(container, 1)
 container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
 container.Spacer2:SetPoint('BOTTOMLEFT', container.tabs[container.selectedTab], 'BOTTOMRIGHT', -9, -7)
+exception_frame:UpdateTextAreaWidth(0)
 
 config.name = addon_name
 config.default = function() config:SetDefaultSettings() end
@@ -993,14 +778,8 @@ end
 
 
 function addon:Test(list)
-	if list == 'exc' then
-		for i = 1, 20 do
-			config:AddPlayer('test_'..i..' 0 20', 'exceptionList', exception_frame)
-		end
-		else
-		for i = 1, 20 do
-			config:AddPlayer('test_'..i, 'blackList', blacklist_frame)
-		end
+	for i = 1, 30 do
+		exception_frame:AddPlayer('test_'..i..' 0 20')
 	end
 end
 

@@ -26,9 +26,8 @@ L["Trade with other"] = "Обмен с другими"
 L["Whisper requests"] = "Запросы шепотом"
 
 L["General"] = 'Общее'
-L["Class filter"] = 'Классы'
-L["Exception list"] = 'Исключения'
-L["Black list"] = 'Черный список'
+L["Class filter"] = 'Фильтр классов'
+L["Exception list"] = 'Список исключений'
 
 L["On"] = "Вкл."
 L["Off"] = "Выкл."
@@ -53,14 +52,13 @@ L["Enter the correct name."] = "Введите правильное имя."
 L["The numbers must be a multiple of 20."] = "Число должно быть кратным 20."
 L["Service is temporarily disabled."] = "Сервис временно отключен."
 L["The total number of items should not exceed 120."] = "Общее количество предметов не должно превышать 120."
-L["The quantity for both items can not be zero."] = "Количество для обоих предметов не может быть равно нулю."
-L["If you want to ignore this player, then add it to the blacklist."] = "Если вы хотите игнорировать этого игрока, то добавьте его в черный список."
 L["It is necessary to come closer."] = "Необходимо подойти ближе."
 L["You are on my blacklist."] = "Вы в моем черном списке."
 L["I can't complete the trade right now. I'm out of %s."] = "Я не могу завершить обмен сейчас. У меня недостаточно %s."
 L["Had a problem picking things up!"] = "Имеется проблема со взятием предмета!"
 L["To add the current target, instead of the name, you can write '%t'."] = "Для добавления текущей цели, вместо имени можно записать '%t'."
+L["If you want to ignore the player, then set the quantity for both items to zero."] = "Если вы хотите игнорировать игрока, то установите количество для обоих предметов на нуль."
 
 L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."] = "Нажмите ПКМ на кнопку миникарты, чтобы открыть настройки.\nНажмите на пункт в подсказке для быстрого управления аддоном."
 L["Do you really want to reset the settings to their default values?"] = "Вы действительно хотите сбросить настройки до значений по умолчанию?"
-L["All settings are reset to default values."] = "Все настройки сброшены до значения по умолчанию."
+L["All settings are reset to default values."] = "Все настройки сброшены до значений по умолчанию."

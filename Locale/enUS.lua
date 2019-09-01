@@ -28,7 +28,6 @@ L["Whisper requests"] = true
 L["General"] = true
 L["Class filter"] = true
 L["Exception list"] = true
-L["Black list"] = true
 
 L["On"] = true
 L["Off"] = true
@@ -53,13 +52,12 @@ L["Enter the correct name."] = true
 L["The numbers must be a multiple of 20."] = true
 L["Service is temporarily disabled."] = true
 L["The total number of items should not exceed 120."] = true
-L["The quantity for both items can not be zero."] = true
-L["If you want to ignore this player, then add it to the blacklist."] = true
 L["It is necessary to come closer."] = true
 L["You are on my blacklist."] = true
 L["I can't complete the trade right now. I'm out of %s."] = true
 L["Had a problem picking things up!"] = true
 L["To add the current target, instead of the name, you can write '%t'."] = true
+L["If you want to ignore the player, then set the quantity for both items to zero."] = true
 
 L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."] = true
 L["Do you really want to reset the settings to their default values?"] = true
