@@ -181,15 +181,14 @@ general_frame.food_label:SetText(L["Food"]..':')
 general_frame.food = CreateFrame('Frame', general_frame:GetName()..'FoodDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.food:SetPoint('LEFT', general_frame.food_label, 'RIGHT', -10, -2)
 UIDropDownMenu_SetWidth(260, general_frame.food)
-local function FoodDropdown_OnClick()
-	UIDropDownMenu_SetSelectedValue(general_frame.food, this.value)
-end
 UIDropDownMenu_Initialize(general_frame.food, function()
 	for k, v in pairs(addon.order.food) do
 		local info = {}
 		info.text = addon.dataTable.food[v]
 		info.value = v
-		info.func = FoodDropdown_OnClick
+		info.func = function()
+			UIDropDownMenu_SetSelectedValue(general_frame.food, this.value)
+		end
 		UIDropDownMenu_AddButton(info)
 	end
 end)
@@ -202,15 +201,14 @@ general_frame.water_label:SetText(L["Water"]..':')
 general_frame.water = CreateFrame('Frame', general_frame:GetName()..'WaterDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.water:SetPoint('LEFT', general_frame.water_label, 'RIGHT', -10, -2)
 UIDropDownMenu_SetWidth(260, general_frame.water)
-local function WaterDropdown_OnClick()
-	UIDropDownMenu_SetSelectedValue(general_frame.water, this.value)
-end
 UIDropDownMenu_Initialize(general_frame.water, function()
 	for k, v in pairs(addon.order.water) do
 		local info = {}
 		info.text = addon.dataTable.water[v]
 		info.value = v
-		info.func = WaterDropdown_OnClick
+		info.func = function()
+			UIDropDownMenu_SetSelectedValue(general_frame.water, this.value)
+		end
 		UIDropDownMenu_AddButton(info)
 	end
 end)
