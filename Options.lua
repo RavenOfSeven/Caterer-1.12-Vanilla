@@ -972,7 +972,7 @@ config.default = function() config:SetDefaultSettings() end
 config.okay = function() config:SaveChanges() end
 config.cancel = function() config:CancelChanges() end
 
-SLASH_CATERER1, SLASH_CATERER2 = '/cat', '/caterer'
+SLASH_CATERER1 = '/caterer'
 function SlashCmdList.CATERER()
 	config:Show()
 end
