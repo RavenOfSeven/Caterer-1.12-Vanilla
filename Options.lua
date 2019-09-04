@@ -4,6 +4,7 @@ local _G = _G
 local type = _G.type
 local pairs = _G.pairs
 local print = _G.print
+local select = _G.select
 local tonumber = _G.tonumber
 local cos = _G.math.cos
 local sin = _G.math.sin
@@ -404,27 +405,21 @@ exception_frame.header.name = CreateFrame("Button", exception_frame:GetName()..'
 exception_frame.header.name:SetText(L["Player name"])
 exception_frame.header.name:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 10, -32)
 exception_frame.header.name:SetScript('OnClick', function()
-	exception_frame.sorting[1] = exception_frame.sorting[2] == 'name' and exception_frame.sorting[1] == '<' and '>' or '<'
-	exception_frame.sorting[2] = 'name'
-	exception_frame:UpdateList()
+	exception_frame:UpdateSorting('name')
 end)
 
 exception_frame.header.food = CreateFrame("Button", exception_frame:GetName()..'Header_food', exception_frame, "WhoFrameColumnHeaderTemplate")
 exception_frame.header.food:SetText(L['Food'])
 exception_frame.header.food:SetPoint('LEFT', exception_frame.header.name, 'RIGHT', 0, 0)
 exception_frame.header.food:SetScript('OnClick', function()
-	exception_frame.sorting[1] = exception_frame.sorting[2] == 'food' and exception_frame.sorting[1] == '<' and '>' or '<'
-	exception_frame.sorting[2] = 'food'
-	exception_frame:UpdateList()
+	exception_frame:UpdateSorting('food')
 end)
 
 exception_frame.header.water = CreateFrame("Button", exception_frame:GetName()..'Header_water', exception_frame, "WhoFrameColumnHeaderTemplate")
 exception_frame.header.water:SetText(L['Water'])
 exception_frame.header.water:SetPoint('LEFT', exception_frame.header.food, 'RIGHT', 0, 0)
 exception_frame.header.water:SetScript('OnClick', function()
-	exception_frame.sorting[1] = exception_frame.sorting[2] == 'water' and exception_frame.sorting[1] == '<' and '>' or '<'
-	exception_frame.sorting[2] = 'water'
-	exception_frame:UpdateList()
+	exception_frame:UpdateSorting('water')
 end)
 
 exception_frame.btns = {}
@@ -474,7 +469,7 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i].delete:SetID(i)
 	btns[i].delete:SetWidth(18)
 	btns[i].delete:SetHeight(18)
-	btns[i].delete:SetPoint('RIGHT', -10, 0)
+	btns[i].delete:SetPoint('RIGHT', -5, 0)
 	btns[i].delete:SetNormalTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
 	btns[i].delete:SetHighlightTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
 	btns[i].delete:GetHighlightTexture():SetBlendMode('ADD')
@@ -528,7 +523,7 @@ end)
 local s2 = sqrt(2)
 local function CalculateCorner(angle)
   local r = rad(angle)
-	local x, y = 0.5+cos(r)/s2, 0.5+sin(r)/s2
+	local x, y = .5+cos(r)/s2, .5+sin(r)/s2
   return x, y
 end
 
@@ -554,27 +549,19 @@ end
 
 local function GetIterateKeyTable(t)
 	local r_t = {}
-	for k, v in pairs(t) do tinsert(r_t, k) end
+	for k, v in pairs(t) do
+		r_t[getn(r_t)+1] = {name = k, food = v.food, water = v.water}
+	end
 	return r_t
 end
 
 local function SortTable(t)
 	local sort_type1, sort_type2 = exception_frame.sorting[1], exception_frame.sorting[2]
-	local n_t = {}
-	for i, name in pairs(t) do
-		n_t[i] = {}
-		n_t[i].name = name
-		n_t[i].food = exception_frame.exceptionList[name].food
-		n_t[i].water = exception_frame.exceptionList[name].water
-	end
-	local function sort1(a, b) return (a[sort_type2] and b[sort_type2]) and a[sort_type2] < b[sort_type2] end
-	local function sort2(a, b) return (a[sort_type2] and b[sort_type2]) and a[sort_type2] > b[sort_type2] end
-	tsort(n_t, sort_type1 == '<' and sort1 or sort2)
-	local r_t = {}
-	for i, v in pairs(n_t) do
-		r_t[i] = v.name
-	end
-	return r_t
+	local function sort1(a, b) return a[sort_type2] < b[sort_type2] end
+	local function sort2(a, b) return a[sort_type2] > b[sort_type2] end
+
+	tsort(t, sort_type1 == '<' and sort1 or sort2)
+	return t
 end
 
 function container:Tab_OnClick(self)
@@ -609,18 +596,6 @@ function class_filter:CheckAndUpdateValues(self, class, type)
 	end
 end
 
-function exception_frame:UpdateSortArrow()	
-	local sort_1, sort_2 = exception_frame.sorting[1], exception_frame.sorting[2]
-	local texture = self.sort_arrow
-	if sort_1 == '>' then
-		RotateTexture(texture, 180)
-		texture:SetPoint("LEFT", self.header[sort_2]:GetFontString(), "RIGHT", -3, 0)
-	else
-		RotateTexture(texture, 0)
-		texture:SetPoint("LEFT", self.header[sort_2]:GetFontString(), "RIGHT", 3, -2)
-	end
-end
-
 function exception_frame:UpdateTextAreaWidth(shift)
 	local btn_width = self:GetWidth() - shift
 	local header_name_offsetX = select(4, self.header.name:GetPoint())
@@ -637,6 +612,26 @@ function exception_frame:UpdateTextAreaWidth(shift)
 	end
 end
 
+function exception_frame:UpdateSortArrow()	
+	local sort_1, sort_2 = exception_frame.sorting[1], exception_frame.sorting[2]
+	local texture = self.sort_arrow
+	if sort_1 == '>' then
+		RotateTexture(texture, 180)
+		texture:SetPoint('LEFT', self.header[sort_2]:GetFontString(), 'RIGHT', -3, 0)
+	else
+		RotateTexture(texture, 0)
+		texture:SetPoint('LEFT', self.header[sort_2]:GetFontString(), 'RIGHT', 3, -2)
+	end
+end
+
+function exception_frame:UpdateSorting(SortBy)
+	exception_frame.sorting[1] = exception_frame.sorting[2] == SortBy and exception_frame.sorting[1] == '<' and '>' or '<'
+	exception_frame.sorting[2] = SortBy
+	
+	exception_frame:UpdateSortArrow()
+	exception_frame:UpdateList(true)
+end
+
 function exception_frame:UpdateSelectedButton()
 	local btns = self.btns
 	
@@ -649,38 +644,48 @@ function exception_frame:UpdateSelectedButton()
 	end
 end
 
-function exception_frame:UpdateList(size_changed)
-	local list = exception_frame.exceptionList
-	local iterate_list = GetIterateKeyTable(list)
-	local sorted_list = SortTable(iterate_list)	
+function exception_frame:UpdateList(list_changed)
+	if list_changed then
+		local list = exception_frame.exceptionList                     -- ['name'] = {food = #, water = #}
+		local iterate_list = GetIterateKeyTable(list)                  -- [iter] = {name = 'name', food = #, water = #}
+		exception_frame.sorted_exceptionList = SortTable(iterate_list) -- SORTED: [iter] = {name = 'name', food = #, water = #}
+	end
+	
+	local sorted_list = exception_frame.sorted_exceptionList
 	local offset = FauxScrollFrame_GetOffset(exception_frame.scroll)
 	local num_exceptions = getn(sorted_list)
 	local btns = exception_frame.btns
 	local index
-	
-	exception_frame:UpdateSortArrow()
 
 	for i=1, EXCEPTIONLIST_TO_DISPLAY do
 		index = i + offset
-		if index > num_exceptions then
-			btns[i]:Hide()
-			else
+		if index <= num_exceptions then
 			btns[i].index = index
 			btns[i].data = {}
-			btns[i].data.name = sorted_list[index]
-			btns[i].data.food = list[btns[i].data.name].food
-			btns[i].data.water = list[btns[i].data.name].water
+			btns[i].data.name = sorted_list[index].name
+			btns[i].data.food = sorted_list[index].food
+			btns[i].data.water = sorted_list[index].water
 			
 			btns[i].name:SetText(addon:FirstToUpper(btns[i].data.name))
 			btns[i].food:SetText(btns[i].data.food)
 			btns[i].water:SetText(btns[i].data.water)
 			
+			if btns[i].data.food == 0 and btns[i].data.water == 0 then
+				btns[i].food:SetTextColor(1, 0, 0)
+				btns[i].water:SetTextColor(1, 0, 0)
+			else
+				btns[i].food:SetTextColor(1, .82, 0)
+				btns[i].water:SetTextColor(1, .82, 0)
+			end
+			
 			btns[i]:Show()
+			else
+			btns[i]:Hide()
 		end
 	end
 	exception_frame:UpdateSelectedButton()
 	
-	if size_changed then
+	if list_changed then
 		FauxScrollFrame_Update(exception_frame.scroll, num_exceptions, EXCEPTIONLIST_TO_DISPLAY, EXCEPTIONLIST_BTN_HEIGHT)
 	end
 end
@@ -776,7 +781,7 @@ function config:UpdateConfig()
 	end
 	exception_frame.sorting = {CatererDB.exceptionList_sort[1], CatererDB.exceptionList_sort[2]}
 	exception_frame.exceptionList = CopyTable(CatererDB.exceptionList)
-	exception_frame:UpdateList(true)
+	exception_frame:UpdateSorting(exception_frame.sorting[2])
 end
 
 function config:SetDefaultSettings()
