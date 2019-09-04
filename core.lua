@@ -8,7 +8,7 @@ local _G = _G
 local select = _G.select
 local UnitClass = _G.UnitClass
 
-if select(2, UnitClass('Player')) ~= "MAGE" then return end
+if select(2, UnitClass('Player')) ~= 'MAGE' then return end
 
 local pairs = _G.pairs
 local print = _G.print
@@ -44,13 +44,13 @@ local GetContainerItemInfo = _G.GetContainerItemInfo
 
 
 local addon_name = 'Caterer'
-Caterer = CreateFrame("Frame")
+Caterer = CreateFrame('Frame')
 
 local addon = Caterer
-local L		= LibStub("AceLocale-3.0"):GetLocale(addon_name)
-local LDB = LibStub("LibDataBroker-1.1")
-local LDBIcon = LibStub("LibDBIcon-1.0")
-local LibQTip = LibStub("LibQTip-1.0")
+local L		= LibStub('AceLocale-3.0'):GetLocale(addon_name)
+local LDB = LibStub('LibDataBroker-1.1')
+local LDBIcon = LibStub('LibDBIcon-1.0')
+local LibQTip = LibStub('LibQTip-1.0')
 
 local target, whisperMode, whisperCount
 addon:RegisterEvent('VARIABLES_LOADED')
@@ -125,52 +125,52 @@ function addon:OnInitialize()
 	local icon_obj = LDB:NewDataObject(addon_name, {
 		icon = [[Interface\Icons\Inv_drink_18]],
 		OnClick = function()
-			if arg1 ~= "RightButton" then return end
+			if arg1 ~= 'RightButton' then return end
 			addon.config:Show()
 		end,
 		OnEnter = function()
-			if LibQTip:IsAcquired(addon_name.."MiniMapTooltip") then return end
+			if LibQTip:IsAcquired(addon_name..'MiniMapTooltip') then return end
 			
-			this.tooltip = LibQTip:Acquire(addon_name.."MiniMapTooltip", 2, "LEFT", "RIGHT")
+			this.tooltip = LibQTip:Acquire(addon_name..'MiniMapTooltip', 2, 'LEFT', 'RIGHT')
 			local tooltip = this.tooltip
 			
 			local header_font = CreateFont(addon_name..'HeaderFont')
-			header_font:SetFont("GameTooltipHeaderText", 16)
+			header_font:SetFont('GameTooltipHeaderText', 16)
 			header_font:SetTextColor(.41, .80, .94)
 			tooltip:SetHeaderFont(header_font)
 			
 			tooltip:SetFont(GameFontNormal)
 			
 			local header = tooltip:AddHeader()
-			tooltip:SetCell(header, 1, addon_name..' '..GetAddOnMetadata(addon_name, 'Version'), header_font, "CENTER", 2)
+			tooltip:SetCell(header, 1, addon_name..' '..GetAddOnMetadata(addon_name, 'Version'), header_font, 'CENTER', 2)
 			tooltip:AddSeparator(6, nil, nil, nil, 0)
 			
 			tooltip.food = tooltip:AddLine(L["Food"]..':', addon.dataTable.food[CatererDB.tradeWhat.food])
-			tooltip:SetLineScript(tooltip.food, "OnMouseDown", addon.ToggleOptions, {'tradeWhat', 'food'})
+			tooltip:SetLineScript(tooltip.food, 'OnMouseDown', addon.ToggleOptions, {'tradeWhat', 'food'})
 			
 			tooltip.water = tooltip:AddLine(L["Water"]..':', addon.dataTable.water[CatererDB.tradeWhat.water])
-			tooltip:SetLineScript(tooltip.water, "OnMouseDown", addon.ToggleOptions, {'tradeWhat', 'water'})
+			tooltip:SetLineScript(tooltip.water, 'OnMouseDown', addon.ToggleOptions, {'tradeWhat', 'water'})
 			
 			tooltip:AddSeparator(10, nil, nil, nil, 0)
 			
 			for _, trade in pairs(addon.order.trades) do
-				local text = format("Trade with %s", trade)
+				local text = format('Trade with %s', trade)
 				local value = CatererDB.tradeFilter[trade]
 				tooltip[trade] = tooltip:AddLine(L[text]..':', value and L["On"] or L["Off"])
 				tooltip:SetCellTextColor(tooltip[trade], 2, value and 0 or 1, value and 1 or 0, 0, 1)
-				tooltip:SetLineScript(tooltip[trade], "OnMouseDown", addon.ToggleOptions, {'tradeFilter', trade})
+				tooltip:SetLineScript(tooltip[trade], 'OnMouseDown', addon.ToggleOptions, {'tradeFilter', trade})
 			end
 			tooltip:AddSeparator(10, nil, nil, nil, 0)
 			
 			local value = CatererDB.whisperRequest
 			tooltip.request = tooltip:AddLine(L["Whisper requests"]..':', value and L["On"] or L["Off"])
 			tooltip:SetCellTextColor(tooltip.request, 2, value and 0 or 1, value and 1 or 0, 0, 1)
-			tooltip:SetLineScript(tooltip.request, "OnMouseDown", addon.ToggleOptions, {'whisperRequest'})
+			tooltip:SetLineScript(tooltip.request, 'OnMouseDown', addon.ToggleOptions, {'whisperRequest'})
 			
 			tooltip:AddSeparator(10, nil, nil, nil, 0)
 			
 			local hint_line = tooltip:AddLine()
-			tooltip:SetCell(hint_line, 1, '|cff00ff00'..L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."]..'|r', nil, "LEFT", 2)
+			tooltip:SetCell(hint_line, 1, '|cff00ff00'..L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."]..'|r', nil, 'LEFT', 2)
 			
 			tooltip:SmartAnchorTo(this)
 			tooltip:Show()
@@ -325,7 +325,7 @@ function addon:DoTheTrade(itemID, count, itemType)
 			hyperLink = 'item:'..itemID..':0:0:0'
 			itemName = addon.dataTable[itemType][itemID]
 		end
-		local link = '|cffffffff'.."|H"..hyperLink.."|h["..itemName.."]|h|r"		
+		local link = '|cffffffff'..'|H'..hyperLink..'|h['..itemName..']|h|r'		
 		SendChatMessage(format(L["I can't complete the trade right now. I'm out of %s."], link))
 		return CancelTrade()
 	end

@@ -27,12 +27,12 @@ local GetAddOnMetadata = _G.GetAddOnMetadata
 
 local addon_name = 'Caterer'
 local addon = Caterer
-local L		= LibStub("AceLocale-3.0"):GetLocale(addon_name)
-local BC	= LibStub("LibBabble-Class-3.0"):GetLookupTable()
+local L		= LibStub('AceLocale-3.0'):GetLocale(addon_name)
+local BC	= LibStub('LibBabble-Class-3.0'):GetLookupTable()
 
-local classes = {"Warrior", "Paladin", "Priest", "Shaman", "Druid", "Rogue", "Mage", "Warlock", "Hunter"}
+local classes = {'Warrior', 'Paladin', 'Priest', 'Shaman', 'Druid', 'Rogue', 'Mage', 'Warlock', 'Hunter'}
 
-StaticPopupDialogs["CATERER_CONFIRM_RESET_SETTINGS"] = { 
+StaticPopupDialogs['CATERER_CONFIRM_RESET_SETTINGS'] = { 
 	text = L["Do you really want to reset the settings to their default values?"],
 	button1 = OKAY,
 	button2 = CANCEL,
@@ -49,9 +49,9 @@ StaticPopupDialogs["CATERER_CONFIRM_RESET_SETTINGS"] = {
 addon.config = CreateFrame('Frame', addon_name..'Config')
 local config = addon.config
 config:Hide()
-config:SetFrameStrata("HIGH")
+config:SetFrameStrata('HIGH')
 config:EnableMouse(true)
-config:SetPoint("CENTER", 0, 0)
+config:SetPoint('CENTER', 0, 0)
 config:SetWidth(433)
 config:SetHeight(458)
 config:SetBackdrop({
@@ -60,14 +60,14 @@ config:SetBackdrop({
 	insets = {left = 11, right = 11, top = 12, bottom = 10},
 })
 
-config.header = config:CreateTexture(config:GetName().."Header", "ARTWORK")
-config.header.text = config:CreateFontString(config:GetName().."HeaderText", "ARTWORK", "GameFontNormal")
-config.header.text:SetPoint("TOP", 0, -2)
-config.header.text:SetText(addon_name..' '..GetAddOnMetadata(addon_name, "version"))
-config.header:SetTexture([[Interface\DialogFrame\UI-DialogBox-Header]])
-config.header:SetPoint("TOP", 0, 12)
-config.header:SetWidth(config.header.text:GetStringWidth()*2.8)
-config.header:SetHeight(64)
+config.title = config:CreateTexture(config:GetName()..'Title', 'ARTWORK')
+config.title.text = config:CreateFontString(config:GetName()..'HeaderText', 'ARTWORK', 'GameFontNormal')
+config.title.text:SetPoint('TOP', 0, -2)
+config.title.text:SetText(addon_name..' '..GetAddOnMetadata(addon_name, 'version'))
+config.title:SetTexture([[Interface\DialogFrame\UI-DialogBox-Header]])
+config.title:SetPoint('TOP', 0, 12)
+config.title:SetWidth(config.title.text:GetStringWidth()*2.8)
+config.title:SetHeight(64)
 
 config.cancel_btn = CreateFrame('Button', config:GetName()..'Cancel', config, 'UIPanelButtonTemplate')
 config.cancel_btn:SetText(CANCEL)
@@ -95,13 +95,13 @@ config.defaults_btn:SetWidth(96)
 config.defaults_btn:SetHeight(22)
 config.defaults_btn:SetPoint('BOTTOMLEFT', 16, 16)
 config.defaults_btn:SetScript('OnClick', function()
-	StaticPopup_Show("CATERER_CONFIRM_RESET_SETTINGS")
+	StaticPopup_Show('CATERER_CONFIRM_RESET_SETTINGS')
 end)
 
 config.desc = config:CreateFontString(nil, 'ARTWORK', 'GameFontWhite')
 config.desc:SetPoint('TOPLEFT', 16, -40)
 config.desc:SetWidth(config:GetWidth() - 16*2)
-config.desc:SetJustifyH("LEFT")
+config.desc:SetJustifyH('LEFT')
 config.desc:SetText(GetAddOnMetadata(addon_name, 'Notes'))
 
 config.container = CreateFrame('Frame', config:GetName()..'Container', config)
@@ -182,7 +182,7 @@ end)
 general_frame.food_label = general_frame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 general_frame.food_label:SetPoint('TOPLEFT', general_frame.enabled, 'BOTTOMLEFT', 0, -30)
 general_frame.food_label:SetWidth(50)
-general_frame.food_label:SetJustifyH("LEFT")
+general_frame.food_label:SetJustifyH('LEFT')
 general_frame.food_label:SetText(L["Food"]..':')
 general_frame.food = CreateFrame('Frame', general_frame:GetName()..'FoodDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.food:SetPoint('LEFT', general_frame.food_label, 'RIGHT', -10, -2)
@@ -202,7 +202,7 @@ end)
 general_frame.water_label = general_frame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 general_frame.water_label:SetPoint('TOPLEFT', general_frame.food_label, 'BOTTOMLEFT', 0, -20)
 general_frame.water_label:SetWidth(50)
-general_frame.water_label:SetJustifyH("LEFT")
+general_frame.water_label:SetJustifyH('LEFT')
 general_frame.water_label:SetText(L["Water"]..':')
 general_frame.water = CreateFrame('Frame', general_frame:GetName()..'WaterDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.water:SetPoint('LEFT', general_frame.water_label, 'RIGHT', -10, -2)
@@ -222,7 +222,7 @@ end)
 general_frame.trades = {}
 for i, trade in pairs(addon.order.trades) do
 	general_frame.trades[trade] = CreateFrame('CheckButton', general_frame:GetName()..'Trades'..trade..'Checkbox', general_frame, 'OptionsCheckButtonTemplate')
-	local text = format("Trade with %s", trade)
+	local text = format('Trade with %s', trade)
 	_G[general_frame.trades[trade]:GetName()..'Text']:SetText(L[text])
 	general_frame.trades[trade]:SetWidth(26)
 	general_frame.trades[trade]:SetHeight(26)
@@ -257,7 +257,7 @@ class_filter.classes = {}
 class_filter.classes[0] = {}
 class_filter.classes[0].label = class_filter:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 class_filter.classes[0].label:SetText(L["Class"])
-class_filter.classes[0].label:SetJustifyH("LEFT")
+class_filter.classes[0].label:SetJustifyH('LEFT')
 class_filter.classes[0].label:SetWidth(140)
 class_filter.classes[0].label:SetPoint('TOPLEFT', 30, -20)
 
@@ -279,7 +279,7 @@ for i, v in pairs(classes) do
 	local class = class_filter.classes[i]
 	class.label = class_filter:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 	class.label:SetWidth(140)
-	class.label:SetJustifyH("LEFT")
+	class.label:SetJustifyH('LEFT')
 	class.label:SetText(BC[v])
 	local color = RAID_CLASS_COLORS[class_text]
 	class.label:SetTextColor(color.r, color.g, color.b)
@@ -363,7 +363,7 @@ exception_frame.edit:SetAutoFocus(false)
 exception_frame.edit:SetScript('OnEnter', function()
 	local self = this
 	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
-	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."].."\n\n"..L["If you want to ignore the player, then set the quantity for both items to zero."], nil, nil, nil, nil, true)
+	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."]..'\n\n'..L["If you want to ignore the player, then set the quantity for both items to zero."], nil, nil, nil, nil, true)
 end)
 exception_frame.edit:SetScript('OnLeave', function()
 	GameTooltip:Hide()
@@ -395,28 +395,28 @@ exception_frame.edit:SetScript('OnEnterPressed', function()
 	end
 end)
 
-exception_frame.sort_arrow = exception_frame:CreateTexture(exception_frame:GetName()..'SortArrow', "ARTWORK")
+exception_frame.sort_arrow = exception_frame:CreateTexture(exception_frame:GetName()..'SortArrow', 'ARTWORK')
 exception_frame.sort_arrow:SetTexture([[Interface\Buttons\UI-SortArrow]])
 exception_frame.sort_arrow:SetWidth(15)
 exception_frame.sort_arrow:SetHeight(10)
 
 exception_frame.header = {}
-exception_frame.header.name = CreateFrame("Button", exception_frame:GetName()..'Header_name', exception_frame, "WhoFrameColumnHeaderTemplate")
+exception_frame.header.name = CreateFrame('Button', exception_frame:GetName()..'Header_name', exception_frame, 'WhoFrameColumnHeaderTemplate')
 exception_frame.header.name:SetText(L["Player name"])
 exception_frame.header.name:SetPoint('TOPLEFT', exception_frame, 'TOPLEFT', 10, -32)
 exception_frame.header.name:SetScript('OnClick', function()
 	exception_frame:UpdateSorting('name')
 end)
 
-exception_frame.header.food = CreateFrame("Button", exception_frame:GetName()..'Header_food', exception_frame, "WhoFrameColumnHeaderTemplate")
-exception_frame.header.food:SetText(L['Food'])
+exception_frame.header.food = CreateFrame('Button', exception_frame:GetName()..'Header_food', exception_frame, 'WhoFrameColumnHeaderTemplate')
+exception_frame.header.food:SetText(L["Food"])
 exception_frame.header.food:SetPoint('LEFT', exception_frame.header.name, 'RIGHT', 0, 0)
 exception_frame.header.food:SetScript('OnClick', function()
 	exception_frame:UpdateSorting('food')
 end)
 
-exception_frame.header.water = CreateFrame("Button", exception_frame:GetName()..'Header_water', exception_frame, "WhoFrameColumnHeaderTemplate")
-exception_frame.header.water:SetText(L['Water'])
+exception_frame.header.water = CreateFrame('Button', exception_frame:GetName()..'Header_water', exception_frame, 'WhoFrameColumnHeaderTemplate')
+exception_frame.header.water:SetText(L["Water"])
 exception_frame.header.water:SetPoint('LEFT', exception_frame.header.food, 'RIGHT', 0, 0)
 exception_frame.header.water:SetScript('OnClick', function()
 	exception_frame:UpdateSorting('water')
@@ -823,7 +823,7 @@ end
 ---------------------------------------------------
 local orig_SendWho = SendWho
 function SendWho(str)
-	if exception_frame.edit.focus and exception_frame.edit:GetText() == "" then
+	if exception_frame.edit.focus and exception_frame.edit:GetText() == '' then
 		local name = match(str, '-(.+)-?')
 		exception_frame.edit:Insert(name)
 	else
@@ -889,7 +889,7 @@ end
 function _G.FauxScrollFrame_Update(frame, numItems, numToDisplay, valueStep, button, smallWidth, bigWidth, highlightFrame, smallHighlightWidth, bigHighlightWidth )
 	-- If more than one screen full of skills then show the scrollbar
 	local frameName = frame:GetName();
-	local scrollBar = _G[ frameName.."ScrollBar" ];
+	local scrollBar = _G[ frameName..'ScrollBar' ];
 	local showScrollBar;
 	if ( numItems > numToDisplay ) then
 		frame:Show();
@@ -899,9 +899,9 @@ function _G.FauxScrollFrame_Update(frame, numItems, numToDisplay, valueStep, but
 		frame:Hide();
 	end
 	if ( frame:IsShown() ) then  -- BUG FIX: for correct work must be IsShown, NOT IsVisible!
-		local scrollChildFrame = _G[ frameName.."ScrollChildFrame" ];
-		local scrollUpButton = _G[ frameName.."ScrollBarScrollUpButton" ];
-		local scrollDownButton = _G[ frameName.."ScrollBarScrollDownButton" ];
+		local scrollChildFrame = _G[ frameName..'ScrollChildFrame' ];
+		local scrollUpButton = _G[ frameName..'ScrollBarScrollUpButton' ];
+		local scrollDownButton = _G[ frameName..'ScrollBarScrollDownButton' ];
 		local scrollFrameHeight = 0;
 		local scrollChildHeight = 0;
 		
