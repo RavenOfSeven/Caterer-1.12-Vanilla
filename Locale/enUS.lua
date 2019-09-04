@@ -23,7 +23,7 @@ L["Trade with friends"] = true
 L["Trade with group"] = "Trade with group/raid members"
 L["Trade with guild"] = "Trade with guild members"
 L["Trade with other"] = "Trade with other players"
-L["Whisper requests"] = true
+--L["Whisper requests"] = true
 
 L["General"] = true
 L["Class filter"] = true
@@ -50,7 +50,7 @@ L["<amount of water>"] = true
 L["Player <%s> was successfully %s."] = true
 L["Enter the correct name."] = true
 L["The numbers must be a multiple of 20."] = true
-L["Service is temporarily disabled."] = true
+--L["Service is temporarily disabled."] = true
 L["The total number of items should not exceed 120."] = true
 L["It is necessary to come closer."] = true
 L["You are on my blacklist."] = true

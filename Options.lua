@@ -1,5 +1,10 @@
 if not Caterer then return end
 
+--[[
+	BUGS:
+	открытие окна настроек
+--]]
+
 local _G = _G
 local type = _G.type
 local pairs = _G.pairs
@@ -12,12 +17,6 @@ local rad = _G.math.rad
 local sqrt = _G.math.sqrt
 local fmod = _G.math.fmod
 local floor = _G.math.floor
-local find = _G.string.find
-local match = _G.string.match
-local upper = _G.string.upper
-local lower = _G.string.lower
-local format = _G.string.format
-local getn = _G.table.getn
 local tsort = _G.table.sort
 local tinsert = _G.table.insert
 
@@ -25,134 +24,75 @@ local PlaySound = _G.PlaySound
 local CreateFrame = _G.CreateFrame
 local GetAddOnMetadata = _G.GetAddOnMetadata
 
-local addon_name = 'Caterer'
+local addon_name = ...
 local addon = Caterer
 local L		= LibStub('AceLocale-3.0'):GetLocale(addon_name)
-local BC	= LibStub('LibBabble-Class-3.0'):GetLookupTable()
-
-local classes = {'Warrior', 'Paladin', 'Priest', 'Shaman', 'Druid', 'Rogue', 'Mage', 'Warlock', 'Hunter'}
-
-StaticPopupDialogs['CATERER_CONFIRM_RESET_SETTINGS'] = { 
-	text = L["Do you really want to reset the settings to their default values?"],
-	button1 = OKAY,
-	button2 = CANCEL,
-	OnAccept = function()
-		addon.config.default()
-	end,
-	OnCancel = function() end,
-	timeout = 0,
-	exclusive = 1,
-	hideOnEscape = 1,
-	whileDead = 1,
-}
 
 addon.config = CreateFrame('Frame', addon_name..'Config')
 local config = addon.config
 config:Hide()
-config:SetFrameStrata('HIGH')
-config:EnableMouse(true)
-config:SetPoint('CENTER', 0, 0)
-config:SetWidth(433)
-config:SetHeight(458)
-config:SetBackdrop({
-	bgFile = [[Interface\DialogFrame\UI-DialogBox-Background]], tile = true, tileSize = 32,
-	edgeFile = [[Interface\DialogFrame\UI-DialogBox-Border]], edgeSize = 32,
-	insets = {left = 11, right = 11, top = 12, bottom = 10},
-})
 
-config.title = config:CreateTexture(config:GetName()..'Title', 'ARTWORK')
-config.title.text = config:CreateFontString(config:GetName()..'HeaderText', 'ARTWORK', 'GameFontNormal')
-config.title.text:SetPoint('TOP', 0, -2)
-config.title.text:SetText(addon_name..' '..GetAddOnMetadata(addon_name, 'version'))
-config.title:SetTexture([[Interface\DialogFrame\UI-DialogBox-Header]])
-config.title:SetPoint('TOP', 0, 12)
-config.title:SetWidth(config.title.text:GetStringWidth()*2.8)
-config.title:SetHeight(64)
-
-config.cancel_btn = CreateFrame('Button', config:GetName()..'Cancel', config, 'UIPanelButtonTemplate')
-config.cancel_btn:SetText(CANCEL)
-config.cancel_btn:SetWidth(96)
-config.cancel_btn:SetHeight(22)
-config.cancel_btn:SetPoint('BOTTOMRIGHT', -16, 16)
-config.cancel_btn:SetScript('OnClick', function()
-	config.cancel()
-	config:Hide()
-end)
-
-config.okay_btn = CreateFrame('Button', config:GetName()..'Okay', config, 'UIPanelButtonTemplate')
-config.okay_btn:SetText(OKAY)
-config.okay_btn:SetWidth(96)
-config.okay_btn:SetHeight(22)
-config.okay_btn:SetPoint('BOTTOMRIGHT', config.cancel_btn, 'BOTTOMLEFT', 0, 0)
-config.okay_btn:SetScript('OnClick', function()
-	config.okay()
-	config:Hide()
-end)
-
-config.defaults_btn = CreateFrame('Button', config:GetName()..'Defaults', config, 'UIPanelButtonGrayTemplate')
-config.defaults_btn:SetText(DEFAULTS)
-config.defaults_btn:SetWidth(96)
-config.defaults_btn:SetHeight(22)
-config.defaults_btn:SetPoint('BOTTOMLEFT', 16, 16)
-config.defaults_btn:SetScript('OnClick', function()
-	StaticPopup_Show('CATERER_CONFIRM_RESET_SETTINGS')
-end)
+config.title = config:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
+config.title:SetPoint('TOPLEFT', 16, -16)
+config.title:SetWidth(InterfaceOptionsFramePanelContainer:GetWidth() - 16*2)
+config.title:SetJustifyH('LEFT')
+config.title:SetText(addon_name..' '..GetAddOnMetadata(addon_name, 'Version'))
 
 config.desc = config:CreateFontString(nil, 'ARTWORK', 'GameFontWhite')
-config.desc:SetPoint('TOPLEFT', 16, -40)
-config.desc:SetWidth(config:GetWidth() - 16*2)
+config.desc:SetPoint('TOPLEFT', config.title, 'BOTTOMLEFT', 0, -10)
+config.desc:SetWidth(InterfaceOptionsFramePanelContainer:GetWidth() - 16*2)
 config.desc:SetJustifyH('LEFT')
 config.desc:SetText(GetAddOnMetadata(addon_name, 'Notes'))
 
 config.container = CreateFrame('Frame', config:GetName()..'Container', config)
 local container = config.container
-container:SetPoint('TOPLEFT', config, 'TOPLEFT', 20, -100)
-container:SetPoint('BOTTOMRIGHT', config, 'BOTTOMRIGHT', -20, 40)
+container:SetPoint('TOPLEFT', InterfaceOptionsFramePanelContainer, 'TOPLEFT', 10, -100)
+container:SetPoint('BOTTOMRIGHT', InterfaceOptionsFramePanelContainer, 'BOTTOMRIGHT', -10, 10)
 
 container.TopLeft = container:CreateTexture(nil, 'BACKGROUND')
-container.TopLeft:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.TopLeft:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.TopLeft:SetWidth(16)
 container.TopLeft:SetHeight(16)
-container.TopLeft:SetPoint('TOPLEFT', 0, 0)
+container.TopLeft:SetPoint('TOPLEFT')
 container.TopLeft:SetTexCoord(.5, .625, 0, 1)
 container.BottomLeft = container:CreateTexture(nil, 'BACKGROUND')
-container.BottomLeft:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.BottomLeft:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.BottomLeft:SetWidth(16)
 container.BottomLeft:SetHeight(16)
-container.BottomLeft:SetPoint('BOTTOMLEFT', 0, 0)
+container.BottomLeft:SetPoint('BOTTOMLEFT')
 container.BottomLeft:SetTexCoord(.75, .875, 0, 1)
 container.BottomRight = container:CreateTexture(nil, 'BACKGROUND')
-container.BottomRight:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.BottomRight:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.BottomRight:SetWidth(16)
 container.BottomRight:SetHeight(16)
-container.BottomRight:SetPoint('BOTTOMRIGHT', 0, 0)
+container.BottomRight:SetPoint('BOTTOMRIGHT')
 container.BottomRight:SetTexCoord(.875, 1, 0, 1)
 container.TopRight = container:CreateTexture(nil, 'BACKGROUND')
-container.TopRight:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.TopRight:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.TopRight:SetWidth(16)
 container.TopRight:SetHeight(16)
-container.TopRight:SetPoint('TOPRIGHT', 0, 0)
+container.TopRight:SetPoint('TOPRIGHT')
 container.TopRight:SetTexCoord(.625, .75, 0, 1)
 container.Left = container:CreateTexture(nil, 'BACKGROUND')
-container.Left:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.Left:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.Left:SetPoint('TOPLEFT', container.TopLeft, 'BOTTOMLEFT')
 container.Left:SetPoint('BOTTOMRIGHT', container.BottomLeft, 'TOPRIGHT')
 container.Left:SetTexCoord(0, .125, 0, 1)
 container.Right = container:CreateTexture(nil, 'BACKGROUND')
-container.Right:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.Right:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.Right:SetPoint('TOPLEFT', container.TopRight, 'BOTTOMLEFT')
 container.Right:SetPoint('BOTTOMRIGHT', container.BottomRight, 'TOPRIGHT')
 container.Right:SetTexCoord(.125, .25, 0, 1)
 container.Bottom = container:CreateTexture(nil, 'BACKGROUND')
-container.Bottom:SetTexture([[Interface\Tooltips\UI-Tooltip-Border]])
+container.Bottom:SetTexture(137057) -- Interface\Tooltips\UI-Tooltip-Border
 container.Bottom:SetPoint('BOTTOMLEFT', container.BottomLeft, 'BOTTOMRIGHT')
 container.Bottom:SetPoint('BOTTOMRIGHT', container.BottomRight, 'BOTTOMLEFT')
 container.Bottom:SetTexCoord(.8, .95, 0, 1)
 container.Spacer1 = container:CreateTexture(nil, 'BACKGROUND')
-container.Spacer1:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
+container.Spacer1:SetTexture(136502) -- Interface\OptionsFrame\UI-OptionsFrame-Spacer
 container.Spacer1:SetPoint('LEFT', container.TopLeft, 'RIGHT')
 container.Spacer2 = container:CreateTexture(nil, 'BACKGROUND')
-container.Spacer2:SetTexture([[Interface\AddOns\Caterer\textures\UI-OptionsFrame-Spacer]])
+container.Spacer2:SetTexture(136502) -- Interface\OptionsFrame\UI-OptionsFrame-Spacer
 container.Spacer2:SetPoint('RIGHT', container.TopRight, 'LEFT')
 
 container.tabs = {}
@@ -164,7 +104,7 @@ container.tabs[1] = CreateFrame('Button', container:GetName()..'Tab1', container
 container.tabs[1]:SetPoint('BOTTOMLEFT', container, 'TOPLEFT', 6, -2)
 container.tabs[1]:SetText(L["General"])
 container.tabs[1]:SetID(1)
-container.tabs[1]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
+container.tabs[1]:SetScript('OnClick', function(self) container:Tab_OnClick(self) end)
 
 container.frames[1] = CreateFrame('Frame', container:GetName()..'Frame1', container)
 container.frames[1]:SetAllPoints()
@@ -172,12 +112,7 @@ local general_frame = container.frames[1]
 
 general_frame.enabled = CreateFrame('CheckButton', general_frame:GetName()..'EnableCheckbox', general_frame, 'OptionsCheckButtonTemplate')
 _G[general_frame.enabled:GetName()..'Text']:SetText(L["Enable addon"])
-general_frame.enabled:SetWidth(26)
-general_frame.enabled:SetHeight(26)
 general_frame.enabled:SetPoint('TOPLEFT', 20, -20)
-general_frame.enabled:SetScript('OnClick', function()
-	general_frame.enabled.setFunc(this:GetChecked())
-end)
 
 general_frame.food_label = general_frame:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 general_frame.food_label:SetPoint('TOPLEFT', general_frame.enabled, 'BOTTOMLEFT', 0, -30)
@@ -186,14 +121,14 @@ general_frame.food_label:SetJustifyH('LEFT')
 general_frame.food_label:SetText(L["Food"]..':')
 general_frame.food = CreateFrame('Frame', general_frame:GetName()..'FoodDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.food:SetPoint('LEFT', general_frame.food_label, 'RIGHT', -10, -2)
-UIDropDownMenu_SetWidth(260, general_frame.food)
+UIDropDownMenu_SetWidth(general_frame.food, 260)
 UIDropDownMenu_Initialize(general_frame.food, function()
 	for k, v in pairs(addon.order.food) do
-		local info = {}
+		local info = UIDropDownMenu_CreateInfo()
 		info.text = addon.dataTable.food[v]
 		info.value = v
 		info.func = function()
-			UIDropDownMenu_SetSelectedValue(general_frame.food, this.value)
+			UIDropDownMenu_SetSelectedValue(general_frame.food, v)
 		end
 		UIDropDownMenu_AddButton(info)
 	end
@@ -206,14 +141,14 @@ general_frame.water_label:SetJustifyH('LEFT')
 general_frame.water_label:SetText(L["Water"]..':')
 general_frame.water = CreateFrame('Frame', general_frame:GetName()..'WaterDropdown', general_frame, 'UIDropDownMenuTemplate')
 general_frame.water:SetPoint('LEFT', general_frame.water_label, 'RIGHT', -10, -2)
-UIDropDownMenu_SetWidth(260, general_frame.water)
+UIDropDownMenu_SetWidth(general_frame.water, 260)
 UIDropDownMenu_Initialize(general_frame.water, function()
 	for k, v in pairs(addon.order.water) do
-		local info = {}
+		local info = UIDropDownMenu_CreateInfo()
 		info.text = addon.dataTable.water[v]
 		info.value = v
 		info.func = function()
-			UIDropDownMenu_SetSelectedValue(general_frame.water, this.value)
+			UIDropDownMenu_SetSelectedValue(general_frame.water, v)
 		end
 		UIDropDownMenu_AddButton(info)
 	end
@@ -224,9 +159,6 @@ for i, trade in pairs(addon.order.trades) do
 	general_frame.trades[trade] = CreateFrame('CheckButton', general_frame:GetName()..'Trades'..trade..'Checkbox', general_frame, 'OptionsCheckButtonTemplate')
 	local text = format('Trade with %s', trade)
 	_G[general_frame.trades[trade]:GetName()..'Text']:SetText(L[text])
-	general_frame.trades[trade]:SetWidth(26)
-	general_frame.trades[trade]:SetHeight(26)
-	
 	if i == 1 then
 		general_frame.trades[trade]:SetPoint('TOPLEFT', general_frame.water_label, 'BOTTOMLEFT', 0, -20)
 		else
@@ -234,11 +166,11 @@ for i, trade in pairs(addon.order.trades) do
 	end
 end
 
-general_frame.requests = CreateFrame('CheckButton', general_frame:GetName()..'RequestsCheckbox', general_frame, 'OptionsCheckButtonTemplate')
-_G[general_frame.requests:GetName()..'Text']:SetText(L["Whisper requests"])
-general_frame.requests:SetWidth(26)
-general_frame.requests:SetHeight(26)
-general_frame.requests:SetPoint('TOPLEFT', general_frame.trades.other, 'BOTTOMLEFT', 0, -16)
+--general_frame.requests = CreateFrame('CheckButton', general_frame:GetName()..'RequestsCheckbox', general_frame, 'OptionsCheckButtonTemplate')
+--_G[general_frame.requests:GetName()..'Text']:SetText(L["Whisper requests"])
+--general_frame.requests:SetWidth(26)
+--general_frame.requests:SetHeight(26)
+--general_frame.requests:SetPoint('TOPLEFT', general_frame.trades.other, 'BOTTOMLEFT', 0, -16)
 
 -- Class filter tab
 ---------------------------------------------------
@@ -246,7 +178,7 @@ container.tabs[2] = CreateFrame('Button', container:GetName()..'Tab2', container
 container.tabs[2]:SetPoint('LEFT', container.tabs[1], 'RIGHT', -10, 0)
 container.tabs[2]:SetText(L["Class filter"])
 container.tabs[2]:SetID(2)
-container.tabs[2]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
+container.tabs[2]:SetScript('OnClick', function(self) container:Tab_OnClick(self) end)
 
 container.frames[2] = CreateFrame('Frame', container:GetName()..'Frame2', container)
 container.frames[2]:Hide()
@@ -273,14 +205,13 @@ local width = class_filter.classes[0].water:GetStringWidth()
 class_filter.classes[0].water:SetWidth(width >= 50 and width or 50)
 class_filter.classes[0].water:SetPoint('LEFT', class_filter.classes[0].food, 'RIGHT', 20, 0)
 
-for i, v in pairs(classes) do
-	local class_text = upper(v)
+for i, class_text in pairs(CLASS_SORT_ORDER) do
 	class_filter.classes[i] = {}
 	local class = class_filter.classes[i]
 	class.label = class_filter:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
 	class.label:SetWidth(140)
 	class.label:SetJustifyH('LEFT')
-	class.label:SetText(BC[v])
+	class.label:SetText(LOCALIZED_CLASS_NAMES_MALE[class_text])
 	local color = RAID_CLASS_COLORS[class_text]
 	class.label:SetTextColor(color.r, color.g, color.b)
 	if i == 1 then
@@ -299,18 +230,15 @@ for i, v in pairs(classes) do
 	class.food:SetNumeric(true)
 	class.food:SetAutoFocus(false)
 	class.food:SetPoint('TOP', class_filter.classes[(i-1)].food, 'BOTTOM', offsetX, offsetY)
-	class.food:SetScript('OnEditFocusGained', function()
-		local self = this
+	class.food:SetScript('OnEditFocusGained', function(self)
 		self.prev = self:GetText()
 		self:HighlightText()
 	end)
-	class.food:SetScript('OnEscapePressed', function()
-		local self = this
+	class.food:SetScript('OnEscapePressed', function(self)
 		self:SetText(self.prev)
 		self:ClearFocus()
 	end)
-	class.food:SetScript('OnEnterPressed', function()
-		local self = this
+	class.food:SetScript('OnEnterPressed', function(self)
 		class_filter:CheckAndUpdateValues(self, class, 'food')
 		self:ClearFocus()
 	end)
@@ -322,18 +250,15 @@ for i, v in pairs(classes) do
 	class.water:SetNumeric(true)
 	class.water:SetAutoFocus(false)
 	class.water:SetPoint('TOP', class_filter.classes[(i-1)].water, 'BOTTOM', offsetX, offsetY)
-	class.water:SetScript('OnEditFocusGained', function()
-		local self = this
+	class.water:SetScript('OnEditFocusGained', function(self)
 		self.prev = self:GetText()
 		self:HighlightText()
 	end)
-	class.water:SetScript('OnEscapePressed', function()
-		local self = this
+	class.water:SetScript('OnEscapePressed', function(self)
 		self:SetText(self.prev)
 		self:ClearFocus()
 	end)
-	class.water:SetScript('OnEnterPressed', function()
-		local self = this
+	class.water:SetScript('OnEnterPressed', function(self)
 		class_filter:CheckAndUpdateValues(self, class, 'water')
 		self:ClearFocus()
 	end)
@@ -346,7 +271,7 @@ container.tabs[3] = CreateFrame('Button', container:GetName()..'Tab3', container
 container.tabs[3]:SetPoint('LEFT', container.tabs[2], 'RIGHT', -10, 0)
 container.tabs[3]:SetText(L["Exception list"])
 container.tabs[3]:SetID(3)
-container.tabs[3]:SetScript('OnClick', function() container:Tab_OnClick(this) end)
+container.tabs[3]:SetScript('OnClick', function(self) container:Tab_OnClick(self) end)
 
 container.frames[3] = CreateFrame('Frame', container:GetName()..'Frame3', container)
 container.frames[3]:Hide()
@@ -358,18 +283,16 @@ exception_frame.edit:SetPoint('TOPLEFT', 16, -10)
 exception_frame.edit:SetPoint('TOPRIGHT', -16, -10)
 exception_frame.edit:SetHeight(21)
 exception_frame.edit:SetText(L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"])
-exception_frame.edit:SetFontObject('GameFontDisable')
+exception_frame.edit:SetFontObject('GameFontNormalLeftGrey')
 exception_frame.edit:SetAutoFocus(false)
-exception_frame.edit:SetScript('OnEnter', function()
-	local self = this
+exception_frame.edit:SetScript('OnEnter', function(self)
 	GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 	GameTooltip:SetText(L["To add the current target, instead of the name, you can write '%t'."]..'\n\n'..L["If you want to ignore the player, then set the quantity for both items to zero."], nil, nil, nil, nil, true)
 end)
-exception_frame.edit:SetScript('OnLeave', function()
+exception_frame.edit:SetScript('OnLeave', function(self)
 	GameTooltip:Hide()
 end)
-exception_frame.edit:SetScript('OnEditFocusGained', function()
-	local self = this
+exception_frame.edit:SetScript('OnEditFocusGained', function(self)
 	if self:GetText() == L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"] then
 		self:SetFontObject('GameFontWhite')
 		self:SetText('')
@@ -377,16 +300,14 @@ exception_frame.edit:SetScript('OnEditFocusGained', function()
 	self:HighlightText()
 	self.focus = true
 end)
-exception_frame.edit:SetScript('OnEditFocusLost', function()
-	local self = this
+exception_frame.edit:SetScript('OnEditFocusLost', function(self)
 	if self:GetText() == '' then
-		self:SetFontObject('GameFontDisable')
+		self:SetFontObject('GameFontNormalLeftGrey')
 		self:SetText(L["<player name>"]..' '..L["<amount of food>"]..' '..L["<amount of water>"])
 	end
 	self.focus = false
 end)
-exception_frame.edit:SetScript('OnEnterPressed', function()
-	local self = this
+exception_frame.edit:SetScript('OnEnterPressed', function(self)
 	local text = self:GetText()
 	if text == '' then
 		self:ClearFocus()
@@ -396,7 +317,7 @@ exception_frame.edit:SetScript('OnEnterPressed', function()
 end)
 
 exception_frame.sort_arrow = exception_frame:CreateTexture(exception_frame:GetName()..'SortArrow', 'ARTWORK')
-exception_frame.sort_arrow:SetTexture([[Interface\Buttons\UI-SortArrow]])
+exception_frame.sort_arrow:SetTexture(130863) -- Interface\Buttons\UI-SortArrow
 exception_frame.sort_arrow:SetWidth(15)
 exception_frame.sort_arrow:SetHeight(10)
 
@@ -433,7 +354,7 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i]:Hide()
 	btns[i]:SetID(i)
 	btns[i]:SetHeight(EXCEPTIONLIST_BTN_HEIGHT)
-	btns[i]:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]])
+	btns[i]:SetHighlightTexture(136810) -- Interface\QuestFrame\UI-QuestTitleHighlight
 	btns[i]:GetHighlightTexture():SetBlendMode('ADD')
 	btns[i].name = btns[i]:CreateFontString(btns[i]:GetName()..'Text', 'BORDER', 'GameFontNormal')
 	btns[i].name:SetPoint('LEFT', 20, 0)
@@ -453,9 +374,8 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 		else
 		btns[i]:SetPoint('TOPLEFT', btns[(i-1)], 'BOTTOMLEFT', 0, 0)
 	end
-	btns[i]:SetScript('OnClick', function()
-		local self = this
-		PlaySound('igMainMenuOptionCheckBoxOn')
+	btns[i]:SetScript('OnClick', function(self)
+		PlaySound(856) -- igMainMenuOptionCheckBoxOn
 		exception_frame.edit:ClearFocus()
 		if not exception_frame.selected or exception_frame.selected ~= self.name:GetText() then
 			exception_frame.selected = self.name:GetText()
@@ -470,52 +390,46 @@ for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 	btns[i].delete:SetWidth(18)
 	btns[i].delete:SetHeight(18)
 	btns[i].delete:SetPoint('RIGHT', -5, 0)
-	btns[i].delete:SetNormalTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
-	btns[i].delete:SetHighlightTexture([[Interface\AddOns\Caterer\textures\ReadyCheck-NotReady.blp]])
+	btns[i].delete:SetNormalTexture(136813) -- Interface\RAIDFRAME\ReadyCheck-NotReady.blp
+	btns[i].delete:SetHighlightTexture(136813) -- Interface\RAIDFRAME\ReadyCheck-NotReady.blp
 	btns[i].delete:GetHighlightTexture():SetBlendMode('ADD')
 	btns[i].delete.normalTexture = btns[i].delete:GetNormalTexture()
 	btns[i].delete:SetAlpha(.5)
 	btns[i].delete.normalTexture:SetDesaturated(1)
-	btns[i].delete:SetScript('OnEnter', function()
-		local self = this
+	btns[i].delete:SetScript('OnEnter', function(self)
 		GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
 		GameTooltip:SetText(DELETE)
 		
 		self:SetAlpha(1)
 		self.normalTexture:SetDesaturated(0)
 		
-		local btn = self:GetParent()
-		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end
+		if exception_frame.selected ~= btns[i].name:GetText() then btns[i]:LockHighlight() end
 	end)
-	btns[i].delete:SetScript('OnLeave', function()
-		local self = this
+	btns[i].delete:SetScript('OnLeave', function(self)
 		GameTooltip:Hide()
 		
 		self:SetAlpha(.5)
 		self.normalTexture:SetDesaturated(1)
 		
-		local btn = self:GetParent()
-		if exception_frame.selected ~= btn.name:GetText() then btn:UnlockHighlight() end
+		if exception_frame.selected ~= btns[i].name:GetText() then btns[i]:UnlockHighlight() end
 	end)
-	btns[i].delete:SetScript('OnClick', function()
-		local self = this
-		local btn = self:GetParent()
-		exception_frame:RemovePlayer(btn.data.name)
-		if exception_frame.selected ~= btn.name:GetText() then btn:LockHighlight() end -- update highlight
+	btns[i].delete:SetScript('OnClick', function(self)
+		exception_frame:RemovePlayer(btns[i].data.name, 'exceptionList', exception_frame)
+		if exception_frame.selected ~= btns[i].name:GetText() then btns[i]:LockHighlight() end -- update highlight
 	end)
 end
 
 exception_frame.scroll = CreateFrame('ScrollFrame', exception_frame:GetName()..'ScrollFrame', exception_frame, 'FauxScrollFrameTemplate')
 exception_frame.scroll:SetPoint('TOPLEFT', btns[1], 0, 0)
-exception_frame.scroll:SetPoint('BOTTOMRIGHT', btns[getn(btns)], -2, 0)
-exception_frame.scroll:SetScript('OnShow', function()
+exception_frame.scroll:SetPoint('BOTTOMRIGHT', btns[#btns], -2, 0)
+exception_frame.scroll:SetScript('OnShow', function(self)
 	exception_frame:UpdateTextAreaWidth(26)
 end)
-exception_frame.scroll:SetScript('OnHide', function()
+exception_frame.scroll:SetScript('OnHide', function(self)
 	exception_frame:UpdateTextAreaWidth(0)
 end)
-exception_frame.scroll:SetScript('OnVerticalScroll', function()
-	FauxScrollFrame_OnVerticalScroll(EXCEPTIONLIST_BTN_HEIGHT, exception_frame.UpdateList)
+exception_frame.scroll:SetScript('OnVerticalScroll', function(self, offset)
+	FauxScrollFrame_OnVerticalScroll(self, offset, EXCEPTIONLIST_BTN_HEIGHT, exception_frame.UpdateList)
 end)
 
 -- Functions
@@ -536,17 +450,6 @@ local function RotateTexture(texture, angle)
   texture:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
 end
 
-local function CopyTable(t)
-	local r_t = {}
-	for k, v in pairs(t) do
-		if type(v) == 'table' then
-			v = CopyTable(v)
-		end
-		r_t[k] = v
-	end
-	return r_t
-end
-
 local function GetIterateKeyTable(t)
 	local r_t = {}
 	for k, v in pairs(t) do
@@ -565,9 +468,9 @@ local function SortTable(t)
 end
 
 function container:Tab_OnClick(self)
-	PlaySound('igCharacterInfoTab')
+	PlaySound(841) -- igCharacterInfoTab
 	container.frames[container.selectedTab]:Hide()
-	PanelTemplates_Tab_OnClick(container) -- update selectedTab
+	PanelTemplates_Tab_OnClick(self, container) -- update selectedTab
 	container.frames[container.selectedTab]:Show()
 	
 	container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
@@ -601,9 +504,9 @@ function exception_frame:UpdateTextAreaWidth(shift)
 	local header_name_offsetX = select(4, self.header.name:GetPoint())
 	local btn_delete_offsetX = -select(4, btns[1].delete:GetPoint())*2 + btns[1].delete:GetWidth()
 	local btn_width_for_data = btn_width - btn_delete_offsetX
-	WhoFrameColumn_SetWidth(btn_width_for_data*2/3 - header_name_offsetX, self.header.name)
-	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header.food)
-	WhoFrameColumn_SetWidth(btn_width_for_data*1/6, self.header.water)
+	WhoFrameColumn_SetWidth(self.header.name, btn_width_for_data*2/3 - header_name_offsetX)
+	WhoFrameColumn_SetWidth(self.header.food, btn_width_for_data*1/6)
+	WhoFrameColumn_SetWidth(self.header.water, btn_width_for_data*1/6)
 	for i = 1, EXCEPTIONLIST_TO_DISPLAY do
 		btns[i]:SetWidth(btn_width)
 		btns[i].name:SetWidth(self.header.name:GetWidth() - header_name_offsetX)
@@ -653,7 +556,7 @@ function exception_frame:UpdateList(list_changed)
 	
 	local sorted_list = exception_frame.sorted_exceptionList
 	local offset = FauxScrollFrame_GetOffset(exception_frame.scroll)
-	local num_exceptions = getn(sorted_list)
+	local num_exceptions = #sorted_list
 	local btns = exception_frame.btns
 	local index
 
@@ -691,7 +594,7 @@ function exception_frame:UpdateList(list_changed)
 end
 
 function exception_frame:AddPlayer(str)
-	local name, food, water = match(str, '([^%s]+) (%d+) (%d+)$')
+	local name, food, water = (str):match('([^%s]+) (%d+) (%d+)$')
 	if name == '%t' then name = UnitName('target') end
 	food, water = tonumber(food), tonumber(water)
 	
@@ -701,7 +604,7 @@ function exception_frame:AddPlayer(str)
 		return print(L["The total number of items should not exceed 120."])
 	end
 	
-	name = lower(name)
+	name = (name):lower()
 	local type
 	if self.exceptionList[name] then
 		type = '|cffDAA520'..L["edited"]..'|r'
@@ -711,73 +614,73 @@ function exception_frame:AddPlayer(str)
 	
 	self.exceptionList[name] = {['food'] = food, ['water'] = water}
 	local color_name = food+water == 0 and 'CD5C5C' or 'bfffff'
-	print(format(L["Player <%s> was successfully %s."], '|cff'..color_name..addon:FirstToUpper(name)..'|r', type))
+	print(L["Player <%s> was successfully %s."]:format('|cff'..color_name..addon:FirstToUpper(name)..'|r', type))
 	self.edit:SetText('')
 	self.edit:ClearFocus()
 	self:UpdateList(true)
 end
 
 function exception_frame:RemovePlayer(name)
-	name = lower(name)
+	name = (name):lower()
 	
 	self.exceptionList[name] = nil
-	if self.selected and lower(self.selected) == name then
+	if self.selected and (self.selected):lower() == name then
 		self.selected = nil
 	end
 
-	print(format(L["Player <%s> was successfully %s."], '|cffbfffff'..addon:FirstToUpper(name)..'|r', '|cffFF0000'..L["removed"]..'|r'))
+	print(L["Player <%s> was successfully %s."]:format('|cffbfffff'..addon:FirstToUpper(name)..'|r', '|cffFF0000'..L["removed"]..'|r'))
 	self:UpdateList(true)
 end
 
 function general_frame.enabled.setFunc(state)
 	if state == true or state == '1' or state == 1 then
-		for i = 2, getn(container.tabs) do
+		for i = 2, #container.tabs do
 			PanelTemplates_EnableTab(container, i)
 		end
-		_G[general_frame.food:GetName()..'Button']:Enable()
+		UIDropDownMenu_EnableDropDown(general_frame.food)
 		general_frame.food_label:SetFontObject('GameFontNormal')
-		_G[general_frame.water:GetName()..'Button']:Enable()
+		UIDropDownMenu_EnableDropDown(general_frame.water)
 		general_frame.water_label:SetFontObject('GameFontNormal')
 		for _, trade in pairs(addon.order.trades) do
 			general_frame.trades[trade]:Enable()
-			_G[general_frame.trades[trade]:GetName()..'Text']:SetFontObject('GameFontNormalSmall')
+			_G[general_frame.trades[trade]:GetName()..'Text']:SetFontObject('GameFontNormal')
 		end
-		general_frame.requests:Enable()
-		_G[general_frame.requests:GetName()..'Text']:SetFontObject('GameFontNormalSmall')
+		--general_frame.requests:Enable()
+		--_G[general_frame.requests:GetName()..'Text']:SetFontObject('GameFontNormalSmall')
 		
 		else
 		
-		for i = 2, getn(container.tabs) do
+		for i = 2, #container.tabs do
 			PanelTemplates_DisableTab(container, i)
 		end
-		_G[general_frame.food:GetName()..'Button']:Disable()
-		general_frame.food_label:SetFontObject('GameFontDisable')
-		_G[general_frame.water:GetName()..'Button']:Disable()
-		general_frame.water_label:SetFontObject('GameFontDisable')
+		UIDropDownMenu_DisableDropDown(general_frame.food)
+		general_frame.food_label:SetFontObject('GameFontNormalLeftGrey')
+		UIDropDownMenu_DisableDropDown(general_frame.water)
+		general_frame.water_label:SetFontObject('GameFontNormalLeftGrey')
 		for _, trade in pairs(addon.order.trades) do
 			general_frame.trades[trade]:Disable()
-			_G[general_frame.trades[trade]:GetName()..'Text']:SetFontObject('GameFontDisableSmall')
+			_G[general_frame.trades[trade]:GetName()..'Text']:SetFontObject('GameFontNormalLeftGrey')
 		end
-		general_frame.requests:Disable()
-		_G[general_frame.requests:GetName()..'Text']:SetFontObject('GameFontDisableSmall')
+		--general_frame.requests:Disable()
+		--_G[general_frame.requests:GetName()..'Text']:SetFontObject('GameFontDisableSmall')
 	end
 end
 
 function config:UpdateConfig()
 	general_frame.enabled:SetChecked(CatererDB.enabled)
 	UIDropDownMenu_SetSelectedValue(general_frame.food, CatererDB.tradeWhat.food)
-	UIDropDownMenu_SetText(addon.dataTable.food[CatererDB.tradeWhat.food], general_frame.food)
+	UIDropDownMenu_SetText(general_frame.food, addon.dataTable.food[CatererDB.tradeWhat.food])
 	UIDropDownMenu_SetSelectedValue(general_frame.water, CatererDB.tradeWhat.water)
-	UIDropDownMenu_SetText(addon.dataTable.water[CatererDB.tradeWhat.water], general_frame.water)
+	UIDropDownMenu_SetText(general_frame.water, addon.dataTable.water[CatererDB.tradeWhat.water])
 	general_frame.trades.friends:SetChecked(CatererDB.tradeFilter.friends)
 	general_frame.trades.group:SetChecked(CatererDB.tradeFilter.group)
 	general_frame.trades.guild:SetChecked(CatererDB.tradeFilter.guild)
 	general_frame.trades.other:SetChecked(CatererDB.tradeFilter.other)
-	general_frame.requests:SetChecked(CatererDB.whisperRequest)
+	--general_frame.requests:SetChecked(CatererDB.whisperRequest)
 	
-	for i, class in pairs(classes) do
-		class_filter.classes[i].food:SetText(CatererDB.tradeCount[upper(class)].food or '')
-		class_filter.classes[i].water:SetText(CatererDB.tradeCount[upper(class)].water or '')
+	for i, class in pairs(CLASS_SORT_ORDER) do
+		class_filter.classes[i].food:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].food or '') --?
+		class_filter.classes[i].water:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].water or '') --?
 	end
 	exception_frame.sorting = {CatererDB.exceptionList_sort[1], CatererDB.exceptionList_sort[2]}
 	exception_frame.exceptionList = CopyTable(CatererDB.exceptionList)
@@ -804,11 +707,11 @@ function config:SaveChanges()
 	CatererDB.tradeFilter.group = general_frame.trades.group:GetChecked()
 	CatererDB.tradeFilter.guild = general_frame.trades.guild:GetChecked()
 	CatererDB.tradeFilter.other = general_frame.trades.other:GetChecked()
-	CatererDB.whisperRequest = general_frame.requests:GetChecked()
+	--CatererDB.whisperRequest = general_frame.requests:GetChecked()
 	
-	for i, class in pairs(classes) do
-		CatererDB.tradeCount[upper(class)].food = tonumber(class_filter.classes[i].food:GetText())
-		CatererDB.tradeCount[upper(class)].water = tonumber(class_filter.classes[i].water:GetText())
+	for i, class in pairs(CLASS_SORT_ORDER) do
+		CatererDB.tradeCount[class].food = tonumber(class_filter.classes[i].food:GetText())
+		CatererDB.tradeCount[class].water = tonumber(class_filter.classes[i].water:GetText())
 	end
 	
 	CatererDB.exceptionList_sort = {exception_frame.sorting[1], exception_frame.sorting[2]}
@@ -824,7 +727,7 @@ end
 local orig_SendWho = SendWho
 function SendWho(str)
 	if exception_frame.edit.focus and exception_frame.edit:GetText() == '' then
-		local name = match(str, '-(.+)-?')
+		local name = (str):match('-(.+)-?')
 		exception_frame.edit:Insert(name)
 	else
 		orig_SendWho(str)
@@ -833,7 +736,7 @@ end
 
 -- OnLoad
 ---------------------------------------------------
-PanelTemplates_SetNumTabs(container, getn(container.tabs))
+PanelTemplates_SetNumTabs(container, #container.tabs)
 PanelTemplates_SetTab(container, 1)
 container.Spacer1:SetPoint('BOTTOMRIGHT', container.tabs[container.selectedTab], 'BOTTOMLEFT', 11, -7)
 container.Spacer2:SetPoint('BOTTOMLEFT', container.tabs[container.selectedTab], 'BOTTOMRIGHT', -9, -7)
@@ -843,10 +746,11 @@ config.name = addon_name
 config.default = function() config:SetDefaultSettings() end
 config.okay = function() config:SaveChanges() end
 config.cancel = function() config:CancelChanges() end
+InterfaceOptions_AddCategory(config)
 
 SLASH_CATERER1 = '/caterer'
 function SlashCmdList.CATERER()
-	config:Show()
+	InterfaceOptionsFrame_OpenToCategory(addon_name)
 end
 
 
@@ -878,78 +782,4 @@ function addon:Test(quantity, ignore_probability)
 		end
 		exception_frame:AddPlayer(name..' '..food..' '..water)
 	end
-end
-
-
-
--- HARD FIX
----------------------------------------------------
-
--- Function to handle the update of manually calculated scrollframes.  Used mostly for listings with an indeterminate number of items
-function _G.FauxScrollFrame_Update(frame, numItems, numToDisplay, valueStep, button, smallWidth, bigWidth, highlightFrame, smallHighlightWidth, bigHighlightWidth )
-	-- If more than one screen full of skills then show the scrollbar
-	local frameName = frame:GetName();
-	local scrollBar = _G[ frameName..'ScrollBar' ];
-	local showScrollBar;
-	if ( numItems > numToDisplay ) then
-		frame:Show();
-		showScrollBar = 1;
-		else
-		scrollBar:SetValue(0);
-		frame:Hide();
-	end
-	if ( frame:IsShown() ) then  -- BUG FIX: for correct work must be IsShown, NOT IsVisible!
-		local scrollChildFrame = _G[ frameName..'ScrollChildFrame' ];
-		local scrollUpButton = _G[ frameName..'ScrollBarScrollUpButton' ];
-		local scrollDownButton = _G[ frameName..'ScrollBarScrollDownButton' ];
-		local scrollFrameHeight = 0;
-		local scrollChildHeight = 0;
-		
-		if ( numItems > 0 ) then
-			scrollFrameHeight = (numItems - numToDisplay) * valueStep;
-			scrollChildHeight = numItems * valueStep;
-			if ( scrollFrameHeight < 0 ) then
-				scrollFrameHeight = 0;
-			end
-			scrollChildFrame:Show();
-			else
-			scrollChildFrame:Hide();
-		end
-		scrollBar:SetMinMaxValues(0, scrollFrameHeight); 
-		scrollBar:SetValueStep(valueStep);
-		scrollChildFrame:SetHeight(scrollChildHeight);
-		
-		-- Arrow button handling
-		if ( scrollBar:GetValue() == 0 ) then
-			scrollUpButton:Disable();
-			else
-			scrollUpButton:Enable();
-		end
-		if ((scrollBar:GetValue() - scrollFrameHeight) == 0) then
-			scrollDownButton:Disable();
-			else
-			scrollDownButton:Enable();
-		end
-		
-		-- Shrink because scrollbar is shown
-		if ( highlightFrame ) then
-			highlightFrame:SetWidth(smallHighlightWidth);
-		end
-		if ( button ) then
-			for i=1, numToDisplay do
-				_G[button..i]:SetWidth(smallWidth);
-			end
-		end
-		else
-		-- Widen because scrollbar is hidden
-		if ( highlightFrame ) then
-			highlightFrame:SetWidth(bigHighlightWidth);
-		end
-		if ( button ) then
-			for i=1, numToDisplay do
-				_G[button..i]:SetWidth(bigWidth);
-			end
-		end
-	end
-	return showScrollBar;
 end

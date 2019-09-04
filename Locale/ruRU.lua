@@ -23,7 +23,7 @@ L["Trade with friends"] = "Обмен с друзьями"
 L["Trade with group"] = "Обмен с членами группы/рейда"
 L["Trade with guild"] = "Обмен с членами гильдии"
 L["Trade with other"] = "Обмен с другими"
-L["Whisper requests"] = "Запросы шепотом"
+--L["Whisper requests"] = "Запросы шепотом"
 
 L["General"] = 'Общее'
 L["Class filter"] = 'Фильтр классов'
@@ -50,7 +50,7 @@ L["<amount of water>"] = "<кол-во воды>"
 L["Player <%s> was successfully %s."] = "Игрок <%s> был успешно %s."
 L["Enter the correct name."] = "Введите правильное имя."
 L["The numbers must be a multiple of 20."] = "Число должно быть кратным 20."
-L["Service is temporarily disabled."] = "Сервис временно отключен."
+--L["Service is temporarily disabled."] = "Сервис временно отключен."																																												 
 L["The total number of items should not exceed 120."] = "Общее количество предметов не должно превышать 120."
 L["It is necessary to come closer."] = "Необходимо подойти ближе."
 L["You are on my blacklist."] = "Вы в моем черном списке."

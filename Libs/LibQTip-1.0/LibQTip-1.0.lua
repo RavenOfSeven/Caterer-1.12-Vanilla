@@ -27,8 +27,6 @@ local select = select
 local setmetatable = setmetatable
 local tonumber, tostring = tonumber, tostring
 local type = type
-local getn = getn
-local match = string.match
 
 local CreateFrame = _G.CreateFrame
 local GameTooltip = _G.GameTooltip
@@ -129,9 +127,9 @@ function lib:Acquire(key, ...)
 		activeTooltips[key] = tooltip
 	end
 
-	if select("#", unpack(arg)) > 0 then
+	if select("#", ...) > 0 then
 		-- Here we catch any error to properly report it for the calling code
-		local ok, msg = pcall(tooltip.SetColumnLayout, tooltip, unpack(arg))
+		local ok, msg = pcall(tooltip.SetColumnLayout, tooltip, ...)
 
 		if not ok then
 			error(msg, 2)
@@ -201,18 +199,18 @@ local layoutCleaner = lib.layoutCleaner
 layoutCleaner.registry = layoutCleaner.registry or {}
 
 function layoutCleaner:RegisterForCleanup(tooltip)
-	layoutCleaner.registry[tooltip] = true
-	layoutCleaner:Show()
+	self.registry[tooltip] = true
+	self:Show()
 end
 
 function layoutCleaner:CleanupLayouts()
-	layoutCleaner:Hide()
+	self:Hide()
 
-	for tooltip in pairs(layoutCleaner.registry) do
+	for tooltip in pairs(self.registry) do
 		FixCellSizes(tooltip)
 	end
 
-	wipe(layoutCleaner.registry)
+	wipe(self.registry)
 end
 
 layoutCleaner:SetScript("OnUpdate", layoutCleaner.CleanupLayouts)
@@ -343,8 +341,8 @@ function labelPrototype:getContentHeight()
 	local fontString = self.fontString
 	fontString:SetWidth(self:GetWidth() - (self._paddingL + self._paddingR))
 
-	fontString:SetWidth(0)
 	local height = self.fontString:GetHeight()
+	fontString:SetWidth(0)
 
 	return height
 end
@@ -581,7 +579,7 @@ function tipPrototype:SetColumnLayout(numColumns, ...)
 	end
 
 	for i = 1, numColumns do
-		local justification = select(i, unpack(arg)) or "LEFT"
+		local justification = select(i, ...) or "LEFT"
 
 		checkJustification(justification, 2)
 
@@ -597,7 +595,7 @@ function tipPrototype:AddColumn(justification)
 	justification = justification or "LEFT"
 	checkJustification(justification, 2)
 
-	local colNum = getn(self.columns) + 1
+	local colNum = #self.columns + 1
 	local column = self.columns[colNum] or AcquireFrame(self.scrollChild)
 
 	column:SetFrameLevel(self.scrollChild:GetFrameLevel() + 1)
@@ -807,7 +805,7 @@ function tipPrototype:Clear()
 end
 
 function tipPrototype:SetCellMarginH(size)
-	if getn(self.lines) > 0 then
+	if #self.lines > 0 then
 		error("Unable to set horizontal margin while the tooltip has lines.", 2)
 	end
 
@@ -819,7 +817,7 @@ function tipPrototype:SetCellMarginH(size)
 end
 
 function tipPrototype:SetCellMarginV(size)
-	if getn(self.lines) > 0 then
+	if #self.lines > 0 then
 		error("Unable to set vertical margin while the tooltip has lines.", 2)
 	end
 
@@ -845,7 +843,7 @@ end
 function ResetTooltipSize(tooltip)
 	local h_margin = tooltip.cell_margin_h or CELL_MARGIN_H
 
-	SetTooltipSize(tooltip, max(0, (h_margin * (getn(tooltip.columns) - 1)) + (h_margin / 2)), 2)
+	SetTooltipSize(tooltip, max(0, (h_margin * (#tooltip.columns - 1)) + (h_margin / 2)), 2)
 end
 
 local function EnlargeColumn(tooltip, column, width)
@@ -877,7 +875,7 @@ function FixCellSizes(tooltip)
 
 		-- calculate the colspan with the highest additional width need per column
 		for colRange, width in pairs(colspans) do
-			local left, right = match(colRange, "^(%d+)%-(%d+)$")
+			local left, right = colRange:match("^(%d+)%-(%d+)$")
 
 			left, right = tonumber(left), tonumber(right)
 
@@ -901,7 +899,7 @@ function FixCellSizes(tooltip)
 
 		-- resize all columns for that colspan
 		if maxNeedCols then
-			local left, right = match(maxNeedCols, "^(%d+)%-(%d+)$")
+			local left, right = maxNeedCols:match("^(%d+)%-(%d+)$")
 
 			for col = left, right do
 				EnlargeColumn(tooltip, columns[col], columns[col].width + maxNeedWidthPerCol)
@@ -913,7 +911,7 @@ function FixCellSizes(tooltip)
 
 	--now that the cell width is set, recalculate the rows' height
 	for _, line in ipairs(lines) do
-		if getn(line.cells) > 0 then
+		if #(line.cells) > 0 then
 			local lineheight = 0
 
 			for _, cell in pairs(line.cells) do
@@ -981,7 +979,7 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
 		error("overlapping cells at column " .. colNum, 3)
 	end
 
-	local tooltipWidth = getn(tooltip.columns)
+	local tooltipWidth = #tooltip.columns
 	local rightColNum
 
 	if colSpan > 0 then
@@ -1027,7 +1025,7 @@ local function _SetCell(tooltip, lineNum, colNum, value, font, justification, co
 	cell._font, cell._justification, cell._colSpan, cell._line, cell._column = font, justification, colSpan, lineNum, colNum
 
 	-- Setup the cell content
-	local width, height = cell:SetupCell(tooltip, value, justification, font, unpack(arg))
+	local width, height = cell:SetupCell(tooltip, value, justification, font, ...)
 	cell:Show()
 
 	if colSpan > 1 then
@@ -1058,11 +1056,11 @@ end
 
 do
 	local function CreateLine(tooltip, font, ...)
-		if getn(tooltip.columns) == 0 then
+		if #tooltip.columns == 0 then
 			error("column layout should be defined before adding line", 3)
 		end
 
-		local lineNum = getn(tooltip.lines) + 1
+		local lineNum = #tooltip.lines + 1
 		local line = tooltip.lines[lineNum] or AcquireFrame(tooltip.scrollChild)
 
 		line:SetFrameLevel(tooltip.scrollChild:GetFrameLevel() + 2)
@@ -1087,8 +1085,8 @@ do
 
 		local colNum = 1
 
-		for i = 1, getn(tooltip.columns) do
-			local value = select(i, unpack(arg))
+		for i = 1, #tooltip.columns do
+			local value = select(i, ...)
 
 			if value ~= nil then
 				lineNum, colNum = _SetCell(tooltip, lineNum, i, value, font, nil, 1, tooltip.labelProvider)
@@ -1099,11 +1097,11 @@ do
 	end
 
 	function tipPrototype:AddLine(...)
-		return CreateLine(self, self.regularFont, unpack(arg))
+		return CreateLine(self, self.regularFont, ...)
 	end
 
 	function tipPrototype:AddHeader(...)
-		local line, col = CreateLine(self, self.headerFont, unpack(arg))
+		local line, col = CreateLine(self, self.headerFont, ...)
 
 		self.lines[line].is_header = true
 
@@ -1192,7 +1190,7 @@ function tipPrototype:SetColumnTextColor(colNum, r, g, b, a)
 		return
 	end
 
-	for lineIndex = 1, getn(self.lines) do
+	for lineIndex = 1, #self.lines do
 		self:SetCellTextColor(lineIndex, colNum, r, g, b, a)
 	end
 end
@@ -1204,17 +1202,17 @@ function tipPrototype:SetLineTextColor(lineNum, r, g, b, a)
 		return
 	end
 
-	for cellIndex = 1, getn(line.cells) do
+	for cellIndex = 1, #line.cells do
 		self:SetCellTextColor(lineNum, line.cells[cellIndex]._column, r, g, b, a)
 	end
 end
 
 function tipPrototype:SetHighlightTexture(...)
-	return highlightTexture:SetTexture(unpack(arg))
+	return highlightTexture:SetTexture(...)
 end
 
 function tipPrototype:SetHighlightTexCoord(...)
-	highlightTexture:SetTexCoord(unpack(arg))
+	highlightTexture:SetTexCoord(...)
 end
 
 do
@@ -1259,38 +1257,38 @@ do
 
 	-- TODO: fixed argument positions / remove checks for performance?
 	function tipPrototype:SetCell(lineNum, colNum, value, ...)
-		-- Mandatory _argument checking
+		-- Mandatory argument checking
 		if type(lineNum) ~= "number" then
 			error("line number must be a number, not: " .. tostring(lineNum), 2)
-		elseif lineNum < 1 or lineNum > getn(self.lines) then
+		elseif lineNum < 1 or lineNum > #self.lines then
 			error("line number out of range: " .. tostring(lineNum), 2)
 		elseif type(colNum) ~= "number" then
 			error("column number must be a number, not: " .. tostring(colNum), 2)
-		elseif colNum < 1 or colNum > getn(self.columns) then
+		elseif colNum < 1 or colNum > #self.columns then
 			error("column number out of range: " .. tostring(colNum), 2)
 		end
 
-		-- Variable _argument checking
+		-- Variable argument checking
 		local font, justification, colSpan, provider
-		local i, _arg = 1, unpack(arg)
+		local i, arg = 1, ...
 
-		if _arg == nil or checkFont(_arg, 2, true) then
-			i, font, _arg = 2, unpack(arg)
+		if arg == nil or checkFont(arg, 2, true) then
+			i, font, arg = 2, ...
 		end
 
-		if _arg == nil or checkJustification(_arg, 2, true) then
-			i, justification, _arg = i + 1, select(i, unpack(arg))
+		if arg == nil or checkJustification(arg, 2, true) then
+			i, justification, arg = i + 1, select(i, ...)
 		end
 
-		if _arg == nil or type(_arg) == "number" then
-			i, colSpan, _arg = i + 1, select(i, unpack(arg))
+		if arg == nil or type(arg) == "number" then
+			i, colSpan, arg = i + 1, select(i, ...)
 		end
 
-		if _arg == nil or type(_arg) == "table" and type(_arg.AcquireCell) == "function" then
-			i, provider = i + 1, _arg
+		if arg == nil or type(arg) == "table" and type(arg.AcquireCell) == "function" then
+			i, provider = i + 1, arg
 		end
 
-		return _SetCell(self, lineNum, colNum, value, font, justification, colSpan, provider, select(i, unpack(arg)))
+		return _SetCell(self, lineNum, colNum, value, font, justification, colSpan, provider, select(i, ...))
 	end
 end -- do-block
 
@@ -1303,43 +1301,43 @@ function tipPrototype:GetHeaderFont()
 end
 
 function tipPrototype:GetLineCount()
-	return getn(self.lines)
+	return #self.lines
 end
 
 function tipPrototype:GetColumnCount()
-	return getn(self.columns)
+	return #self.columns
 end
 
 ------------------------------------------------------------------------------
 -- Frame Scripts
 ------------------------------------------------------------------------------
 local scripts = {
-	OnEnter = function(...)
-		highlightFrame:SetParent(this)
-		highlightFrame:SetAllPoints(this)
+	OnEnter = function(frame, ...)
+		highlightFrame:SetParent(frame)
+		highlightFrame:SetAllPoints(frame)
 		highlightFrame:Show()
 
-		if this._OnEnter_func then
-			this:_OnEnter_func(this._OnEnter_arg, unpack(arg))
+		if frame._OnEnter_func then
+			frame:_OnEnter_func(frame._OnEnter_arg, ...)
 		end
 	end,
-	OnLeave = function(...)
+	OnLeave = function(frame, ...)
 		highlightFrame:Hide()
 		highlightFrame:ClearAllPoints()
 		highlightFrame:SetParent(nil)
 
-		if this._OnLeave_func then
-			this:_OnLeave_func(this._OnLeave_arg, unpack(arg))
+		if frame._OnLeave_func then
+			frame:_OnLeave_func(frame._OnLeave_arg, ...)
 		end
 	end,
-	OnMouseDown = function(...)
-		this:_OnMouseDown_func(this._OnMouseDown_arg, unpack(arg))
+	OnMouseDown = function(frame, ...)
+		frame:_OnMouseDown_func(frame._OnMouseDown_arg, ...)
 	end,
-	OnMouseUp = function(...)
-		this:_OnMouseUp_func(this._OnMouseUp_arg, unpack(arg))
+	OnMouseUp = function(frame, ...)
+		frame:_OnMouseUp_func(frame._OnMouseUp_arg, ...)
 	end,
-	OnReceiveDrag = function(...)
-		this:_OnReceiveDrag_func(this._OnReceiveDrag_arg, unpack(arg))
+	OnReceiveDrag = function(frame, ...)
+		frame:_OnReceiveDrag_func(frame._OnReceiveDrag_arg, ...)
 	end
 }
 
@@ -1418,21 +1416,21 @@ end
 ------------------------------------------------------------------------------
 
 -- Script of the auto-hiding child frame
-local function AutoHideTimerFrame_OnUpdate()
-	this.checkElapsed = this.checkElapsed + arg1
+local function AutoHideTimerFrame_OnUpdate(self, elapsed)
+	self.checkElapsed = self.checkElapsed + elapsed
 
-	if this.checkElapsed > 0.1 then
-		if MouseIsOver(this.parent) or (this.alternateFrame and MouseIsOver(this.alternateFrame)) then
-			this.elapsed = 0
+	if self.checkElapsed > 0.1 then
+		if self.parent:IsMouseOver() or (self.alternateFrame and self.alternateFrame:IsMouseOver()) then
+			self.elapsed = 0
 		else
-			this.elapsed = this.elapsed + this.checkElapsed
+			self.elapsed = self.elapsed + self.checkElapsed
 
-			if this.elapsed >= this.delay then
-				lib:Release(this.parent)
+			if self.elapsed >= self.delay then
+				lib:Release(self.parent)
 			end
 		end
 
-		this.checkElapsed = 0
+		self.checkElapsed = 0
 	end
 end
 
@@ -1508,9 +1506,9 @@ end
 -- @debug @
 local print = print
 local function PrintStats()
-	local tipCache = tostring(getn(tooltipHeap))
-	local frameCache = tostring(getn(frameHeap))
-	local tableCache = tostring(getn(tableHeap))
+	local tipCache = tostring(#tooltipHeap)
+	local frameCache = tostring(#frameHeap)
+	local tableCache = tostring(#tableHeap)
 	local header = false
 
 	print("Tooltips used: " .. usedTooltips .. ", Cached: " .. tipCache .. ", Total: " .. tipCache + usedTooltips)

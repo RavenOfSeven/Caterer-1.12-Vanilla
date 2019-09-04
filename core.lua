@@ -16,11 +16,7 @@ local error = _G.error
 local tonumber = _G.tonumber
 local fmod = _G.math.fmod
 local floor = _G.math.floor
-local gsub = _G.string.gsub
 local upper = _G.string.upper
-local lower = _G.string.lower
-local match = _G.string.match
-local format = _G.string.format
 
 local UnitName = _G.UnitName
 local IsInGuild = _G.IsInGuild
@@ -36,6 +32,7 @@ local GetNumFriends = _G.GetNumFriends
 local GetFriendInfo = _G.GetFriendInfo
 local CursorHasItem = _G.CursorHasItem
 local SendChatMessage = _G.SendChatMessage
+local SendAddonMessage = _G.SendAddonMessage
 local ClickTradeButton = _G.ClickTradeButton
 local GetContainerItemID = _G.GetContainerItemID
 local PickupContainerItem = _G.PickupContainerItem
@@ -43,7 +40,7 @@ local GetContainerNumSlots = _G.GetContainerNumSlots
 local GetContainerItemInfo = _G.GetContainerItemInfo
 
 
-local addon_name = 'Caterer'
+local addon_name = ...
 Caterer = CreateFrame('Frame')
 
 local addon = Caterer
@@ -94,7 +91,7 @@ addon.defaults = {
 		[1] = '>',
 		[2] = 'name',
 	},
-	whisperRequest = false,
+	--whisperRequest = false,
 	tradeWhat = {food = 22895, water = 8079},
 	tradeCount = {
 		['DRUID']   = {food = 0 , water = 60 },
@@ -115,24 +112,24 @@ addon.defaults = {
 	},
 }
 
-function addon:OnEvent()
-	if not this[event] then return end
-	this[event](this, arg1, arg2, arg3, arg4, arg5)
+function addon:OnEvent(event, ...)
+	if not self[event] then return end
+	self[event](self, ...)
 end
 
 function addon:OnInitialize()
 	if not CatererDB then CatererDB = self.defaults end
 	local icon_obj = LDB:NewDataObject(addon_name, {
-		icon = [[Interface\Icons\Inv_drink_18]],
-		OnClick = function()
-			if arg1 ~= 'RightButton' then return end
-			addon.config:Show()
+		icon = 132805, -- Interface\Icons\Inv_drink_18
+		OnClick = function(self, button)
+			if button ~= 'RightButton' then return end
+			InterfaceOptionsFrame_OpenToCategory(addon_name)
 		end,
-		OnEnter = function()
+		OnEnter = function(self)
 			if LibQTip:IsAcquired(addon_name..'MiniMapTooltip') then return end
 			
-			this.tooltip = LibQTip:Acquire(addon_name..'MiniMapTooltip', 2, 'LEFT', 'RIGHT')
-			local tooltip = this.tooltip
+			self.tooltip = LibQTip:Acquire(addon_name..'MiniMapTooltip', 2, 'LEFT', 'RIGHT')
+			local tooltip = self.tooltip
 			
 			local header_font = CreateFont(addon_name..'HeaderFont')
 			header_font:SetFont('GameTooltipHeaderText', 16)
@@ -162,21 +159,21 @@ function addon:OnInitialize()
 			end
 			tooltip:AddSeparator(10, nil, nil, nil, 0)
 			
-			local value = CatererDB.whisperRequest
-			tooltip.request = tooltip:AddLine(L["Whisper requests"]..':', value and L["On"] or L["Off"])
-			tooltip:SetCellTextColor(tooltip.request, 2, value and 0 or 1, value and 1 or 0, 0, 1)
-			tooltip:SetLineScript(tooltip.request, 'OnMouseDown', addon.ToggleOptions, {'whisperRequest'})
+			--local value = CatererDB.whisperRequest
+			--tooltip.request = tooltip:AddLine(L["Whisper requests"]..':', value and L["On"] or L["Off"])
+			--tooltip:SetCellTextColor(tooltip.request, 2, value and 0 or 1, value and 1 or 0, 0, 1)
+			--tooltip:SetLineScript(tooltip.request, 'OnMouseDown', addon.ToggleOptions, {'whisperRequest'})
 			
-			tooltip:AddSeparator(10, nil, nil, nil, 0)
+			--tooltip:AddSeparator(10, nil, nil, nil, 0)
 			
 			local hint_line = tooltip:AddLine()
 			tooltip:SetCell(hint_line, 1, '|cff00ff00'..L["Right click on the minimap button to open settings.\nClick on the point tooltip to quickly manage the addon."]..'|r', nil, 'LEFT', 2)
 			
-			tooltip:SmartAnchorTo(this)
+			tooltip:SmartAnchorTo(self)
 			tooltip:Show()
 		end,
-		OnLeave = function()
-			this.tooltip:SetAutoHideDelay(0.15, this)
+		OnLeave = function(self)
+			self.tooltip:SetAutoHideDelay(0.15, self)
 		end
 	})
 	LDBIcon:Register(addon_name, icon_obj, CatererDB.minimapIcon)
@@ -193,7 +190,7 @@ end
 function addon:OnEnable()
 	self:RegisterEvent('TRADE_SHOW')
 	self:RegisterEvent('TRADE_ACCEPT_UPDATE')
-	self:RegisterEvent('CHAT_MSG_WHISPER')
+	--self:RegisterEvent('CHAT_MSG_WHISPER')
 end
 
 function addon:OnDisable()
@@ -209,11 +206,11 @@ function addon:VARIABLES_LOADED()
 end
 
 function addon:TRADE_SHOW()
-	self:UnregisterEvent('UI_ERROR_MESSAGE')
+	--if self:IsEventRegistered('UI_ERROR_MESSAGE') then self:UnregisterEvent('UI_ERROR_MESSAGE') end
 	local performTrade = self:CheckTheTrade()
 	if not performTrade then return end
 	
-	local NPCName, NPCClass = lower(UnitName('NPC')), select(2, UnitClass('NPC'))
+	local NPCName, NPCClass = UnitName('NPC'):lower(), select(2, UnitClass('NPC'))
 	local item = CatererDB.tradeWhat
 	local count
 	if whisperMode then
@@ -245,18 +242,18 @@ end
 function addon:CHAT_MSG_WHISPER(arg1, arg2)
 	-- arg1 - Message received
 	-- arg2 - Author
-	local prefix, foodCount, waterCount = match(arg1, '^(#cat) (%d+) (%d+)')
+	local prefix, foodCount, waterCount = (arg1):match('(#cat) (%d+) (%d+)')
 	if not prefix then return end
 	
 	foodCount, waterCount = tonumber(foodCount), tonumber(waterCount)
-	if not CatererDB.whisperRequest then
-		return SendChatMessage('['..addon_name..'] '..L["Service is temporarily disabled."], 'WHISPER', nil, arg2)
-		elseif not (foodCount and waterCount) or fmod(foodCount, 20) ~= 0 or fmod(waterCount, 20) ~= 0 then
-		return SendChatMessage('['..addon_name..'] '..L["Expected string"]..': <#cat> '..L["<amount of food>"]..'> <'..L["<amount of water>"]..'. '..L["Note"]..': '..L["The numbers must be a multiple of 20."], 'WHISPER', nil, arg2)
+	--if not CatererDB.whisperRequest then
+	--	return SendChatMessage('['..addon_name..'] '..L["Service is temporarily disabled."], 'WHISPER', nil, arg2)
+	if not (foodCount and waterCount) or fmod(foodCount, 20) ~= 0 or fmod(waterCount, 20) ~= 0 then
+		return SendAddonMessage((addon_name):upper(), L["Expected string"]..': <#cat> '..L["<amount of food>"]..'> <'..L["<amount of water>"]..'. '..L["Note"]..': '..L["The numbers must be a multiple of 20."], 'WHISPER', arg2)
 		elseif foodCount + waterCount > 120 then
-		return SendChatMessage('['..addon_name..'] '..L["The total number of items should not exceed 120."], 'WHISPER', nil, arg2)
+		return SendAddonMessage((addon_name):upper(), L["The total number of items should not exceed 120."], 'WHISPER', arg2)
 		elseif foodCount + waterCount == 0 then
-		return SendChatMessage('['..addon_name..'] '..L["The quantity for both items can not be zero."], 'WHISPER', nil, arg2)
+		return SendAddonMessage((addon_name):upper(), L["The quantity for both items can not be zero."], 'WHISPER', arg2)
 	end
 	
 	TargetByName(arg2, true)
@@ -274,7 +271,7 @@ function addon:UI_ERROR_MESSAGE(arg1)
 	-- arg1 - Message received
 	if arg1 == ERR_TRADE_TOO_FAR then
 		whisperMode = false
-		SendChatMessage('['..addon_name..'] '..L["It is necessary to come closer."], 'WHISPER', nil, target)
+		SendAddonMessage((addon_name):upper(), L["It is necessary to come closer."], 'WHISPER', target)
 	end
 	self:UnregisterEvent('UI_ERROR_MESSAGE')
 end
@@ -326,7 +323,7 @@ function addon:DoTheTrade(itemID, count, itemType)
 			itemName = addon.dataTable[itemType][itemID]
 		end
 		local link = '|cffffffff'..'|H'..hyperLink..'|h['..itemName..']|h|r'		
-		SendChatMessage(format(L["I can't complete the trade right now. I'm out of %s."], link))
+		SendChatMessage(L["I can't complete the trade right now. I'm out of %s."]:format(link))
 		return CancelTrade()
 	end
 	
@@ -357,17 +354,17 @@ function addon:DoTheTrade(itemID, count, itemType)
 end
 
 function addon:FirstToUpper(str) -- first character UPPER case
-  return gsub(str, '^%l', upper)
+  return (str):gsub('^%l', upper)
 end
 
 function addon:UpdateTooltipValue(line, col, value)
 	self.minimapButton.tooltip:SetCell(line, col, value)
 end
 
-function addon:ToggleOptions(arg)
+function addon:ToggleOptions(arg, ...)
 	local a1, a2 = unpack(arg)
 	if a1 == 'tradeWhat' then
-		local button = arg1
+		local button = ...
 		local value, curKey, newKey
 		for i, id in pairs(addon.order[a2]) do
 			if id == CatererDB[a1][a2] then
