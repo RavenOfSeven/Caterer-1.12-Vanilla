@@ -10,7 +10,7 @@
 ## X-Credits: Original author Pik/Silvermoon
 ## X-Website: https://vk.com/id65515748
 ## X-Category: Mage 
-## X-Commands: /caterer, /cater, /cat
+## X-Commands: /caterer
 
 compatibility\luaAPI.lua
 compatibility\wowAPI.lua
