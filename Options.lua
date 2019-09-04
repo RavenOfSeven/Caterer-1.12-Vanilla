@@ -853,9 +853,30 @@ end
 
 
 
-function addon:Test(list)
-	for i = 1, 30 do
-		exception_frame:AddPlayer('test_'..i..' 0 20')
+function addon:Test(quantity, ignore_probability)
+	local random = math.random
+	local n = quantity or random(20,50)
+	local ignore_probability = ignore_probability or 20
+	local values = {0, 20, 40, 60, 80, 100, 120}
+	local chars = {'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'}
+	for i = 1, n do
+		local ignore
+		if ignore_probability > 0 then
+			local roll = random(1,100)
+			ignore = roll <= ignore_probability and true
+		end
+		
+		local name = ''
+		local length = random(3,12)
+		for i = 1, length do
+			name = name..chars[random(1,26)]
+		end
+		local food, water = 0, 0
+		if not ignore then
+			food = values[random(1,7)]
+			water = 120 - food
+		end
+		exception_frame:AddPlayer(name..' '..food..' '..water)
 	end
 end
 
