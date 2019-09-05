@@ -97,15 +97,15 @@ addon.defaults = {
 	whisperRequest = false,
 	tradeWhat = {food = 22895, water = 8079},
 	tradeCount = {
-		['DRUID']   = {food = 0 , water = 60 },
-		['HUNTER']  = {food = 60, water = 20 },
-		['PALADIN'] = {food = 40, water = 40 },
-		['PRIEST']  = {food = 0 , water = 60 },
-		['ROGUE']   = {food = 60, water = nil},
-		['SHAMAN']  = {food = 0 , water = 60 },
-		['WARLOCK'] = {food = 60, water = 40 },
-		['WARRIOR'] = {food = 60, water = nil},
-		['MAGE']    = {food = 0 , water = 0  },
+		['DRUID']   = {food = 0 , water = 60},
+		['HUNTER']  = {food = 60, water = 20},
+		['PALADIN'] = {food = 40, water = 40},
+		['PRIEST']  = {food = 0 , water = 60},
+		['ROGUE']   = {food = 60, water = 0 },
+		['SHAMAN']  = {food = 0 , water = 60},
+		['WARLOCK'] = {food = 60, water = 40},
+		['WARRIOR'] = {food = 60, water = 0 },
+		['MAGE']    = {food = 0 , water = 0 },
 	},
 	tradeFilter = {
 		friends = true,
@@ -219,17 +219,16 @@ function addon:TRADE_SHOW()
 	if whisperMode then
 		count = whisperCount
 	elseif CatererDB.exceptionList[NPCName] then
-		count = CatererDB.exceptionList[NPCName]
 		if count.food == 0 and count.water == 0 then
 			SendChatMessage('['..addon_name..'] '..L["You are on my blacklist."], 'WHISPER', nil, NPCName)
 			return CancelTrade()
 		end
+		count = CatererDB.exceptionList[NPCName]
 	else
 		count = CatererDB.tradeCount[NPCClass]
 	end
 	
 	for itemType in pairs(self.dataTable) do
-		if not count[itemType] then break end
 		self:DoTheTrade(item[itemType], count[itemType], itemType)
 	end
 end
@@ -293,7 +292,8 @@ function addon:CheckTheTrade()
 	if IsInGuild() and GetGuildInfo('player') == GetGuildInfo('NPC') then
 		UnitInMyGuild = true
 	end
-	for i = 1, GetNumFriends() do
+	local numFriends = GetNumFriends()
+	for i = 1, numFriends do
 		if UnitName('NPC') == GetFriendInfo(i) then
 			UnitInFriendList = true
 			break
