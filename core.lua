@@ -28,8 +28,8 @@ local TargetByName = _G.TargetByName
 local GetItemCount = _G.GetItemCount
 local GetGuildInfo = _G.GetGuildInfo
 local InitiateTrade = _G.InitiateTrade
-local GetNumFriends = _G.GetNumFriends
-local GetFriendInfo = _G.GetFriendInfo
+local GetNumFriends = _G.C_FriendList.GetNumFriends
+local GetFriendInfoByIndex = _G.C_FriendList.GetFriendInfoByIndex
 local CursorHasItem = _G.CursorHasItem
 local SendChatMessage = _G.SendChatMessage
 local SendAddonMessage = _G.SendAddonMessage
@@ -290,8 +290,10 @@ function addon:CheckTheTrade()
 	if IsInGuild() and GetGuildInfo('player') == GetGuildInfo('NPC') then
 		UnitInMyGuild = true
 	end
-	for i = 1, GetNumFriends() do
-		if UnitName('NPC') == GetFriendInfo(i) then
+	local numFriends = GetNumFriends()
+	for i = 1, numFriends do
+		local friend = GetFriendInfoByIndex(i)
+		if UnitName('NPC') == friend.name then
 			UnitInFriendList = true
 			break
 		end
