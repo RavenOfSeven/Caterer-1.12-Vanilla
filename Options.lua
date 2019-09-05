@@ -679,8 +679,8 @@ function config:UpdateConfig()
 	--general_frame.requests:SetChecked(CatererDB.whisperRequest)
 	
 	for i, class in pairs(CLASS_SORT_ORDER) do
-		class_filter.classes[i].food:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].food or '') --?
-		class_filter.classes[i].water:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].water or '') --?
+		class_filter.classes[i].food:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].food)
+		class_filter.classes[i].water:SetText(CatererDB.tradeCount[class] and CatererDB.tradeCount[class].water)
 	end
 	exception_frame.sorting = {CatererDB.exceptionList_sort[1], CatererDB.exceptionList_sort[2]}
 	exception_frame.exceptionList = CopyTable(CatererDB.exceptionList)
